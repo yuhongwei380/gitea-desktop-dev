@@ -4,45 +4,71 @@ import * as fsAdmin from 'fs-admin'
 import { mkdir, readlink, symlink, unlink } from 'fs/promises'
 
 /** The path for the installed command line tool. */
-export const InstalledCLIPath = '/usr/local/bin/github'
+export const InstalledCLIPath = '/usr/local/bin/gitea-desktop'
 
 /** The path to the packaged CLI. */
-const PackagedPath = Path.resolve(__dirname, 'static', 'github.sh')
+const PackagedPath = Path.resolve(__dirname, 'static', 'gitea-desktop.sh')
 
 /** Install the command line tool on macOS. */
 export async function installCLI(): Promise<void> {
   const installedPath = await getResolvedInstallPath()
-  if (installedPath === PackagedPath) {
-    return
+  if (installedPath !== PackagedPath) {
+    try {
+      await symlinkCLI(false)
+    } catch (e) {
+      // If we error without running as an admin, try again as an admin.
+      await symlinkCLI(true)
+    }
   }
 
-  try {
-    await symlinkCLI(false)
-  } catch (e) {
-    // If we error without running as an admin, try again as an admin.
-    await symlinkCLI(true)
+  for (const legacyPath of ['/usr/local/bin/github', '/usr/local/bin/gitea']) {
+    const legacyTarget = await getResolvedInstallPath(legacyPath)
+    if (
+      legacyTarget !== null &&
+      [PackagedPath, Path.resolve(__dirname, 'static', 'github.sh')].includes(
+        Path.resolve(Path.dirname(legacyPath), legacyTarget)
+      )
+    ) {
+      try {
+        await removeExistingSymlink(false, legacyPath)
+      } catch (e) {
+        await removeExistingSymlink(true, legacyPath)
+      }
+    }
   }
 }
 
-async function getResolvedInstallPath(): Promise<string | null> {
+async function getResolvedInstallPath(
+  installedPath = InstalledCLIPath
+): Promise<string | null> {
   try {
-    return await readlink(InstalledCLIPath)
+    return await readlink(installedPath)
   } catch {
     return null
   }
 }
 
-function removeExistingSymlink(asAdmin: boolean) {
+function removeExistingSymlink(
+  asAdmin: boolean,
+  installedPath = InstalledCLIPath
+) {
   if (!asAdmin) {
-    return unlink(InstalledCLIPath)
+    return unlink(installedPath).catch(error => {
+      if (error.code !== 'ENOENT') {
+        throw error
+      }
+    })
   }
 
   return new Promise<void>((resolve, reject) => {
-    fsAdmin.unlink(InstalledCLIPath, error => {
-      if (error !== null) {
+    fsAdmin.unlink(installedPath, error => {
+      if (
+        error !== null &&
+        (error as NodeJS.ErrnoException).code !== 'ENOENT'
+      ) {
         reject(
           new Error(
-            `Failed to remove file at ${InstalledCLIPath}. Authorization of Gitea Desktop Helper is required.`
+            `Failed to remove file at ${installedPath}. Authorization of Gitea Desktop Helper is required.`
           )
         )
         return

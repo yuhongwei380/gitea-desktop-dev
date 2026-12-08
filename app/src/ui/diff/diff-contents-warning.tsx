@@ -71,7 +71,7 @@ export class DiffContentsWarning extends React.Component<IDiffContentsWarningPro
             interpreted or compiled differently than what appears below. To
             review, open the file in an editor that reveals hidden Unicode
             characters.{' '}
-            <LinkButton uri="https://github.co/hiddenchars">
+            <LinkButton uri="https://www.unicode.org/reports/tr36/">
               Learn more about bidirectional Unicode characters
             </LinkButton>
           </>

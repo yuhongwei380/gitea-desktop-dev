@@ -50,7 +50,7 @@ export class CICheckRunStepListHeader extends React.PureComponent<ICICheckRunSte
       return null
     }
 
-    const label = `View ${checkRun.name} on GitHub`
+    const label = `View ${checkRun.name} on Gitea`
     return (
       <Button
         role="link"

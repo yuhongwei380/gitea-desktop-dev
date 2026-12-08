@@ -149,7 +149,7 @@ function renderCreateForkDialogError(
       <>
         {`You can try `}
         <LinkButton uri={repository.gitHubRepository.htmlURL}>
-          creating the fork manually on GitHub
+          creating the fork manually on Gitea
         </LinkButton>
         .
       </>

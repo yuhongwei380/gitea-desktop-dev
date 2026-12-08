@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { ErrorType } from './shared'
 import { TitleBar } from '../ui/window/title-bar'
-import { encodePathAsUrl } from '../lib/path'
+import { ProjectIssuesURL } from '../lib/branding'
 import { WindowState } from '../lib/window-state'
 import { Octicon } from '../ui/octicons'
 import * as octicons from '../ui/octicons/octicons.generated'
@@ -34,15 +34,6 @@ interface ICrashAppState {
    */
   readonly windowState: WindowState | null
 }
-
-// Note that we're reusing the welcome illustration here, any changes to it
-// will have to be reflected in the welcome flow as well.
-const BottomImageUri = encodePathAsUrl(
-  __dirname,
-  'static/welcome-illustration-left-bottom.svg'
-)
-
-const issuesUri = 'https://gitea.io'
 
 /**
  * Formats an error by attempting to strip out user-identifiable information
@@ -154,7 +145,10 @@ export class CrashApp extends React.Component<ICrashAppProps, ICrashAppState> {
           {getName()} encountered a catastrophic error that prevents it from
           launching. This has been reported to the team, but if you encounter
           this repeatedly please report this issue on{' '}
-          <LinkButton uri={issuesUri}>gitea.io</LinkButton>.
+          <LinkButton uri={ProjectIssuesURL}>
+            the project issue tracker
+          </LinkButton>
+          .
         </p>
       )
     } else {
@@ -163,7 +157,10 @@ export class CrashApp extends React.Component<ICrashAppProps, ICrashAppState> {
           {getName()} has encountered an unrecoverable error and will need to
           restart. This has been reported to the team, but if you encounter this
           repeatedly please report this issue on{' '}
-          <LinkButton uri={issuesUri}>gitea.io</LinkButton>.
+          <LinkButton uri={ProjectIssuesURL}>
+            the project issue tracker
+          </LinkButton>
+          .
         </p>
       )
     }
@@ -200,12 +197,6 @@ export class CrashApp extends React.Component<ICrashAppProps, ICrashAppState> {
     )
   }
 
-  private renderBackgroundGraphics() {
-    return (
-      <img className="background-graphic-bottom" alt="" src={BottomImageUri} />
-    )
-  }
-
   public render() {
     return (
       <div id="crash-app">
@@ -219,7 +210,6 @@ export class CrashApp extends React.Component<ICrashAppProps, ICrashAppState> {
           {this.renderDescription()}
           {this.renderErrorDetails()}
           {this.renderFooter()}
-          {this.renderBackgroundGraphics()}
         </main>
       </div>
     )

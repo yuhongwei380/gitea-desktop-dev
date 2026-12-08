@@ -5,7 +5,7 @@ import { PathText } from '../lib/path-text'
 import { LinkButton } from '../lib/link-button'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 
-const LFSURL = 'https://git-lfs.github.com/'
+const LFSURL = 'https://git-lfs.com/'
 
 /**
  * If we're initializing any more than this number, we won't bother listing them

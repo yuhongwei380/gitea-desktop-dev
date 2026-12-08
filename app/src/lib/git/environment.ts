@@ -50,10 +50,8 @@ export function getFallbackUrlForProxyResolve(
     return currentRemote.url
   }
 
-  // If all else fails let's assume that whatever network resource
-  // Git is gonna hit it's gonna be using the same proxy as it would
-  // if it was a GitHub.com endpoint
-  return 'https://github.com'
+  // Without a remote, leave proxy selection to Git's existing configuration.
+  return ''
 }
 
 /**

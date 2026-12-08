@@ -1,6 +1,7 @@
 import { join, resolve } from 'path'
 import parse from 'minimist'
 import { execFile, spawn } from 'child_process'
+import { parseRemote } from '../lib/remote-parsing'
 
 const run = (...args: Array<string>) => {
   function cb(e: unknown | null, stderr?: string) {
@@ -18,7 +19,7 @@ const run = (...args: Array<string>) => {
   if (process.platform === 'darwin') {
     execFile('open', ['-n', join(__dirname, '../../..'), '--args', ...args], cb)
   } else if (process.platform === 'win32') {
-    const exeName = `GitHubDesktop${__DEV__ ? '-dev' : ''}.exe`
+    const exeName = `GiteaDesktop${__DEV__ ? '-dev' : ''}.exe`
     spawn(join(__dirname, `../../${exeName}`), args, {
       detached: true,
       stdio: 'ignore',
@@ -38,12 +39,10 @@ const args = parse(process.argv.slice(2), {
 
 const usage = (exitCode = 1): never => {
   process.stderr.write(
-    'Gitea Desktop CLI usage: \n' +
-      '  github                            Open the current directory\n' +
-      '  github open [path]                Open the provided path\n' +
-      '  github clone [-b branch] <url>    Clone the repository by url or name/owner\n' +
-      '                                    (ex torvalds/linux), optionally checking out\n' +
-      '                                    the branch\n'
+    'Gitea Desktop Unofficial CLI usage: \n' +
+      '  gitea-desktop                          Open the current directory\n' +
+      '  gitea-desktop open [path]              Open the provided path\n' +
+      '  gitea-desktop clone [-b branch] <url>  Clone a full repository URL\n'
   )
   process.exit(exitCode)
 }
@@ -53,14 +52,9 @@ delete process.env.ELECTRON_RUN_AS_NODE
 if (args.help || args._.at(0) === 'help') {
   usage(0)
 } else if (args._.at(0) === 'clone') {
-  const urlArg = args._.at(1)
-  // Assume name with owner slug if it looks like it
-  const url =
-    urlArg && /^[^\/]+\/[^\/]+$/.test(urlArg)
-      ? `https://github.com/${urlArg}`
-      : urlArg
+  const url = args._.at(1)
 
-  if (!url) {
+  if (!url || parseRemote(url) === null) {
     usage(1)
   } else if (typeof args.branch === 'string') {
     run(`--cli-clone=${url}`, `--cli-branch=${args.branch}`)

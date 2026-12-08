@@ -53,10 +53,8 @@ import {
 import { updateLicenseDump } from './licenses/update-license-dump'
 import { verifyInjectedSassVariables } from './validate-sass/validate-all'
 import { join } from 'path'
-import assert from 'assert'
 
 const isPublishableBuild = isPublishable()
-const isNonProductionRelease = getChannel() !== 'production'
 const isDevelopmentBuild = getChannel() === 'development'
 
 /** Base64 .p12 from APPLE_APPLICATION_CERT — required for distribution signing on GHA */
@@ -196,12 +194,6 @@ function packageApp() {
   }
 
   const iconPath = getIconDirectory()
-  const assetsCarPath = join(iconPath, 'Assets.car')
-  assert(
-    existsSync(assetsCarPath),
-    `Unable to find Assets.car at ${assetsCarPath}`
-  )
-
   return packager({
     name: getExecutableName(),
     platform: toPackagePlatform(process.platform),
@@ -209,7 +201,6 @@ function packageApp() {
     asar: false, // TODO: Probably wanna enable this down the road.
     out: getDistRoot(),
     icon: join(iconPath, 'icon-logo'),
-    extraResource: [assetsCarPath],
     dir: outRoot,
     overwrite: true,
     tmpdir: false,
@@ -221,7 +212,7 @@ function packageApp() {
       new RegExp('/\\.git($|/)'),
       new RegExp('/node_modules/\\.bin($|/)'),
     ],
-    appCopyright: `Copyright © ${new Date().getFullYear()} GitHub, Inc.`,
+    appCopyright: `Copyright © ${new Date().getFullYear()} Gitea Desktop Unofficial contributors. Includes MIT-licensed upstream code.`,
 
     // macOS
     appBundleId: getBundleID(),
@@ -249,7 +240,6 @@ function packageApp() {
             ? 'x-gitea-desktop-auth'
             : 'x-gitea-desktop-dev-auth',
           'x-gitea-client',
-          'github-mac',
         ],
       },
     ],
@@ -307,6 +297,10 @@ function copyStaticResources() {
     force: false,
     verbatimSymlinks: true,
   })
+  cpSync(
+    path.join(projectRoot, 'app', 'static', 'logos', 'gitea.png'),
+    path.join(destination, 'gitea.png')
+  )
 }
 
 function moveAnalysisFiles() {
@@ -373,57 +367,6 @@ function copyDependencies() {
     path.resolve(desktopTrampolineDir, desktopAskpassTrampolineFile),
     { recursive: true, verbatimSymlinks: true }
   )
-
-  if (isNonProductionRelease) {
-    console.log('  Copying copilot…')
-    const copilotPkgDir = path.resolve(
-      projectRoot,
-      `app/node_modules/@github/copilot`
-    )
-
-    const copilotDestination = path.resolve(outRoot, 'copilot')
-    cpSync(copilotPkgDir, copilotDestination, {
-      recursive: true,
-    })
-
-    const nonValidPlatforms = ['darwin', 'linux', 'win32'].filter(
-      p => p !== process.platform
-    )
-    const nonValidArchitectures = ['x64', 'arm64'].filter(
-      a => a !== getDistArchitecture()
-    )
-
-    // Removing unnecessary prebuild binaries from the copilot package to reduce
-    // bundle size
-    const prebuildsDirs = [
-      path.join(copilotDestination, 'prebuilds'),
-      path.join(copilotDestination, 'ripgrep', 'bin'),
-      path.join(copilotDestination, 'clipboard', 'node_modules', '@teddyzhu'),
-    ]
-
-    for (const prebuildsDir of prebuildsDirs) {
-      const prebuilds = readdirSync(prebuildsDir)
-      for (const prebuild of prebuilds) {
-        for (const platform of nonValidPlatforms) {
-          if (prebuild.includes(platform)) {
-            rmSync(path.join(prebuildsDir, prebuild), {
-              recursive: true,
-              force: true,
-            })
-          }
-        }
-
-        for (const arch of nonValidArchitectures) {
-          if (prebuild.includes(arch)) {
-            rmSync(path.join(prebuildsDir, prebuild), {
-              recursive: true,
-              force: true,
-            })
-          }
-        }
-      }
-    }
-  }
 
   // Dev builds for macOS require a SSH wrapper to use SSH_ASKPASS
   if (process.platform === 'darwin' && isDevelopmentBuild) {
@@ -546,7 +489,7 @@ function generateLicenseMetadata(outRoot: string) {
   )
 
   const licenseText = readFileSync(chooseALicenseLicense, 'utf8')
-  const licenseWithHeader = `GitHub Desktop uses licensing information provided by choosealicense.com.
+  const licenseWithHeader = `Gitea Desktop Unofficial uses licensing information provided by choosealicense.com.
 
 The bundle in available-licenses.json has been generated from a source list provided at https://github.com/github/choosealicense.com, which is made available under the below license:
 

@@ -4,7 +4,7 @@ const Disable = false
 
 /**
  * Enables the application to opt-in for preview features based on runtime
- * checks. This is backed by the GITHUB_DESKTOP_PREVIEW_FEATURES environment
+ * checks. This is backed by the GITEA_DESKTOP_PREVIEW_FEATURES environment
  * variable, which is checked for non-development environments.
  */
 function enableDevelopmentFeatures(): boolean {
@@ -16,7 +16,7 @@ function enableDevelopmentFeatures(): boolean {
     return true
   }
 
-  if (process.env.GITHUB_DESKTOP_PREVIEW_FEATURES === '1') {
+  if (process.env.GITEA_DESKTOP_PREVIEW_FEATURES === '1') {
     return true
   }
 
@@ -88,25 +88,10 @@ export const enableCustomIntegration = () => true
 
 export const enableResizingToolbarButtons = () => true
 
-export const enableCommitMessageGeneration = (account: Account) => {
-  return (
-    (account.features ?? []).includes(
-      'desktop_copilot_generate_commit_message'
-    ) &&
-    // IMPORTANT: Do not remove this feature flag without replacing its usages
-    // with a check for the `isCopilotDesktopEnabled` property on the account.
-    account.isCopilotDesktopEnabled
-  )
-}
+export const enableCommitMessageGeneration = (_account: Account) => false
 
-export const enableCopilotSdkCommitMessageGeneration = (account: Account) => {
-  return (
-    enableBetaFeatures() &&
-    (account.features ?? []).includes(
-      'desktop_enable_copilot_sdk_commit_message_generation'
-    )
-  )
-}
+export const enableCopilotSdkCommitMessageGeneration = (_account: Account) =>
+  false
 
 export function enableAccessibleListToolTips(): boolean {
   return enableBetaFeatures()

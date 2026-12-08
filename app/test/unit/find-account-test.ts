@@ -2,7 +2,11 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert'
 import { Account } from '../../src/models/account'
 import { findAccountForRemoteURL } from '../../src/lib/find-account'
-import { getDotComAPIEndpoint, getEnterpriseAPIURL } from '../../src/lib/api'
+import {
+  getPlaceholderEndpoint,
+  getGiteaAPIURL,
+  getHTMLURL,
+} from '../../src/lib/api'
 
 describe('findAccountForRemoteURL', () => {
   const mockCanAccessRepository = (
@@ -12,7 +16,7 @@ describe('findAccountForRemoteURL', () => {
   ) => {
     // private repository, only this person can access it
     if (
-      account.endpoint === getDotComAPIEndpoint() &&
+      account.endpoint === getPlaceholderEndpoint() &&
       account.login === 'joan' &&
       owner === 'desktop' &&
       name === 'repo-fixture'
@@ -22,7 +26,7 @@ describe('findAccountForRemoteURL', () => {
 
     // public repository is accessible to everyone
     if (
-      account.endpoint === getDotComAPIEndpoint() &&
+      account.endpoint === getPlaceholderEndpoint() &&
       owner === 'inkscape' &&
       name === 'inkscape'
     ) {
@@ -35,17 +39,17 @@ describe('findAccountForRemoteURL', () => {
   const accounts: ReadonlyArray<Account> = [
     new Account(
       'joan',
-      getDotComAPIEndpoint(),
+      getPlaceholderEndpoint(),
       'deadbeef',
       [],
       '',
       1,
-      'GitHub',
+      'Gitea',
       'free'
     ),
     new Account(
       'joel',
-      getEnterpriseAPIURL('https://github.mycompany.com'),
+      getGiteaAPIURL('https://git.mycompany.com'),
       'deadbeef',
       [],
       '',
@@ -55,7 +59,7 @@ describe('findAccountForRemoteURL', () => {
     ),
   ]
 
-  it('gives no account for non-GitHub endpoint', async () => {
+  it('gives no account for an unconfigured server', async () => {
     const account = await findAccountForRemoteURL(
       'https://gitlab.com/inkscape/inkscape.git',
       accounts,
@@ -64,7 +68,7 @@ describe('findAccountForRemoteURL', () => {
     assert(account === null)
   })
 
-  it('gives no account for non-existent GitHub owner/name repository', async () => {
+  it('gives no account for a non-existent owner/name repository', async () => {
     const account = await findAccountForRemoteURL(
       'desktop/nonexistent-repo-fixture',
       accounts,
@@ -73,7 +77,7 @@ describe('findAccountForRemoteURL', () => {
     assert(account === null)
   })
 
-  it('finds the anonymous account for public GitHub owner/name repository', async () => {
+  it('finds the anonymous account for a public owner/name repository', async () => {
     const account = await findAccountForRemoteURL(
       'inkscape/inkscape',
       [],
@@ -83,9 +87,9 @@ describe('findAccountForRemoteURL', () => {
     assert.deepStrictEqual(account, Account.anonymous())
   })
 
-  it('finds the anonymous account for public repository on GitHub endpoint', async () => {
+  it('finds the anonymous account for a public repository on the placeholder endpoint', async () => {
     const account = await findAccountForRemoteURL(
-      'https://github.com/inkscape/inkscape',
+      `${getHTMLURL(getPlaceholderEndpoint())}/inkscape/inkscape`,
       [],
       mockCanAccessRepository
     )
@@ -93,7 +97,7 @@ describe('findAccountForRemoteURL', () => {
     assert.deepStrictEqual(account, Account.anonymous())
   })
 
-  it('finds the account for GitHub owner/name repository', async () => {
+  it('finds the account for an owner/name repository', async () => {
     const account = await findAccountForRemoteURL(
       'inkscape/inkscape',
       accounts,
@@ -103,9 +107,9 @@ describe('findAccountForRemoteURL', () => {
     assert.deepStrictEqual(account.login, 'joan')
   })
 
-  it('finds the account for GitHub endpoint', async () => {
+  it('finds the account for a configured Gitea endpoint', async () => {
     const account = await findAccountForRemoteURL(
-      'https://github.com/inkscape/inkscape.git',
+      `${getHTMLURL(getPlaceholderEndpoint())}/inkscape/inkscape.git`,
       accounts,
       mockCanAccessRepository
     )
@@ -113,9 +117,9 @@ describe('findAccountForRemoteURL', () => {
     assert.deepStrictEqual(account.login, 'joan')
   })
 
-  it('finds the account for GitHub Enterprise endpoint', async () => {
+  it('finds the account for another Gitea endpoint', async () => {
     const account = await findAccountForRemoteURL(
-      'https://github.mycompany.com/inkscape/inkscape.git',
+      'https://git.mycompany.com/inkscape/inkscape.git',
       accounts,
       mockCanAccessRepository
     )
@@ -123,7 +127,7 @@ describe('findAccountForRemoteURL', () => {
     assert.deepStrictEqual(account.login, 'joel')
   })
 
-  it('finds the account for private GitHub owner/name repository', async () => {
+  it('finds the account for a private owner/name repository', async () => {
     const account = await findAccountForRemoteURL(
       'desktop/repo-fixture',
       accounts,
@@ -133,7 +137,7 @@ describe('findAccountForRemoteURL', () => {
     assert.deepStrictEqual(account.login, 'joan')
   })
 
-  it('cannot see the private GitHub owner/name repository', async () => {
+  it('cannot see a private owner/name repository without credentials', async () => {
     const account = await findAccountForRemoteURL(
       'desktop/repo-fixture',
       [],

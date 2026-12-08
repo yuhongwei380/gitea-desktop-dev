@@ -83,7 +83,7 @@ export class PushProtectionErrorDialog extends React.Component<
         <DialogContent>
           <div id="push-protection-error-dialog-description">
             <p>
-              <LinkButton uri="https://docs.github.com/code-security/secret-scanning/protecting-pushes-with-secret-scanning">
+              <LinkButton uri="https://docs.gitea.cn/">
                 Secret Scanning
               </LinkButton>{' '}
               found secret(s) in the commit(s) you attempted to push.{' '}
@@ -92,7 +92,7 @@ export class PushProtectionErrorDialog extends React.Component<
               Allowing secrets risks exposure. Consider{' '}
               <LinkButton
                 onClick={this.props.onRemediationInstructionsLinkClick}
-                uri="https://docs.github.com/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/working-with-push-protection-in-the-github-ui#resolving-a-blocked-commit"
+                uri="https://docs.gitea.cn/"
               >
                 removing the secret from your commit and commit history.
               </LinkButton>

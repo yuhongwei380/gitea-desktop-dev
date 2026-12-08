@@ -39,7 +39,7 @@ import { InputWarning } from '../lib/input-description/input-warning'
 import { CreateRepositoryError } from '../../lib/error-with-metadata'
 
 /** URL used to provide information about submodules to the user. */
-const submoduleDocsUrl = 'https://gh.io/git-submodules'
+const submoduleDocsUrl = 'https://git-scm.com/docs/git-submodule'
 
 /** The sentinel value used to indicate no gitignore should be used. */
 const NoGitIgnoreValue = 'None'

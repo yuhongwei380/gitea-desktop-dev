@@ -120,22 +120,22 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
           )}
           <p>
             See{' '}
-            <LinkButton uri="https://gh.io/lfs">https://gh.io/lfs</LinkButton>{' '}
-            for more information on managing large files on GitHub
+            <LinkButton uri="https://git-lfs.com/">
+              https://git-lfs.com/
+            </LinkButton>{' '}
+            for more information on managing large files on Gitea
           </p>
         </>
       )
     }
 
     if (isCopilotExceededQuotaError(e)) {
-      const copilotPlansURL = 'https://github.com/features/copilot/plans'
       return (
         <>
           <p>{e.message}</p>
           <p>
-            <LinkButton uri={copilotPlansURL}>
-              Upgrade to increase your limit.
-            </LinkButton>
+            AI commit message generation is unavailable in Gitea Desktop
+            Unofficial.
           </p>
         </>
       )

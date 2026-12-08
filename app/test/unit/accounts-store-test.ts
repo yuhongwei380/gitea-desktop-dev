@@ -27,7 +27,7 @@ describe('AccountsStore', () => {
   })
 
   describe('loading persisted users', () => {
-    it('migrates .ghe.com users still using /api/v3 to api. subdomain', async () => {
+    it('preserves stored endpoints without applying GitHub host migrations', async () => {
       const dataStore = new InMemoryStore()
       dataStore.setItem(
         'users',
@@ -48,11 +48,14 @@ describe('AccountsStore', () => {
 
       const users = await accountsStore.getAll()
       assert.equal(users[0].login, 'joan')
-      assert.equal(users[0].endpoint, 'https://api.whatever.ghe.com/')
+      assert.equal(users[0].endpoint, 'https://whatever.ghe.com/api/v3')
 
       const persistedUsers = JSON.parse(dataStore.getItem('users'))
       assert.equal(persistedUsers[0].login, 'joan')
-      assert.equal(persistedUsers[0].endpoint, 'https://api.whatever.ghe.com/')
+      assert.equal(
+        persistedUsers[0].endpoint,
+        'https://whatever.ghe.com/api/v3'
+      )
     })
 
     it('does NOT migrate GHE users already using the api. subdomain', async () => {

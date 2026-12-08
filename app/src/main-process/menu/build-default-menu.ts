@@ -1,4 +1,4 @@
-import { Menu, shell, app, BrowserWindow } from 'electron'
+import { Menu, shell, BrowserWindow } from 'electron'
 import { ensureItemIds } from './ensure-item-ids'
 import { MenuEvent } from './menu-event'
 import { truncateWithEllipsis } from '../../lib/truncate-with-ellipsis'
@@ -9,6 +9,8 @@ import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
 import { buildTestMenu } from './build-test-menu'
 import { getProductName } from '../../../package-info'
+
+import { ProjectIssuesURL, ProjectURL, UserGuideURL } from '../../lib/branding'
 
 const appDisplayName = getProductName()
 
@@ -333,7 +335,7 @@ export function buildDefaultMenu({
       separator,
       {
         id: 'view-repository-on-github',
-        label: __DARWIN__ ? 'View on GitHub' : '&View on GitHub',
+        label: __DARWIN__ ? 'View on Gitea' : '&View on Gitea',
         accelerator: 'CmdOrCtrl+Shift+G',
         click: emit('view-repository-on-github'),
       },
@@ -372,9 +374,7 @@ export function buildDefaultMenu({
       separator,
       {
         id: 'create-issue-in-repository-on-github',
-        label: __DARWIN__
-          ? 'Create Issue on GitHub'
-          : 'Create &issue on GitHub',
+        label: __DARWIN__ ? 'Create Issue on Gitea' : 'Create &issue on Gitea',
         accelerator: 'CmdOrCtrl+I',
         click: emit('create-issue-in-repository-on-github'),
       },
@@ -460,13 +460,13 @@ export function buildDefaultMenu({
     },
     separator,
     {
-      label: __DARWIN__ ? 'Compare on GitHub' : 'Compare on &GitHub',
+      label: __DARWIN__ ? 'Compare on Gitea' : 'Compare on &Gitea',
       id: 'compare-on-github',
       accelerator: 'CmdOrCtrl+Shift+C',
       click: emit('compare-on-github'),
     },
     {
-      label: __DARWIN__ ? 'View Branch on GitHub' : 'View branch on GitHub',
+      label: __DARWIN__ ? 'View Branch on Gitea' : 'View branch on Gitea',
       id: 'branch-on-github',
       accelerator: 'CmdOrCtrl+Alt+B',
       click: emit('branch-on-github'),
@@ -510,18 +510,18 @@ export function buildDefaultMenu({
     label: __DARWIN__ ? 'Report Issue…' : 'Report issue…',
     click() {
       shell
-        .openExternal('https://github.com/desktop/desktop/issues/new/choose')
+        .openExternal(ProjectIssuesURL)
         .catch(err => log.error('Failed opening issue creation page', err))
     },
   }
 
   const contactSupportItem: Electron.MenuItemConstructorOptions = {
-    label: __DARWIN__ ? 'Contact GitHub Support…' : '&Contact GitHub support…',
+    label: __DARWIN__
+      ? 'Contact Project Maintainers…'
+      : '&Contact project maintainers…',
     click() {
       shell
-        .openExternal(
-          `https://github.com/contact?from_desktop_app=1&app_version=${app.getVersion()}`
-        )
+        .openExternal(ProjectIssuesURL)
         .catch(err => log.error('Failed opening contact support page', err))
     },
   }
@@ -530,7 +530,7 @@ export function buildDefaultMenu({
     label: 'Show User Guides',
     click() {
       shell
-        .openExternal('https://docs.github.com/en/desktop')
+        .openExternal(UserGuideURL)
         .catch(err => log.error('Failed opening user guides page', err))
     },
   }
@@ -539,9 +539,7 @@ export function buildDefaultMenu({
     label: __DARWIN__ ? 'Show Keyboard Shortcuts' : 'Show keyboard shortcuts',
     click() {
       shell
-        .openExternal(
-          'https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/keyboard-shortcuts'
-        )
+        .openExternal(`${ProjectURL}/blob/main/docs/keyboard-shortcuts.md`)
         .catch(err => log.error('Failed opening keyboard shortcuts page', err))
     },
   }

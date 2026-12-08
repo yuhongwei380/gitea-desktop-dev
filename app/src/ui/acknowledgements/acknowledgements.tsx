@@ -6,8 +6,8 @@ import { Loading } from '../lib/loading'
 import { LinkButton } from '../lib/link-button'
 import { Dialog, DialogContent, DefaultDialogFooter } from '../dialog'
 
-const WebsiteURL = 'https://desktop.github.com'
-const RepositoryURL = 'https://github.com/desktop/desktop'
+const WebsiteURL = 'https://github.com/yuhongwei380/gitea-desktop-dev'
+const RepositoryURL = WebsiteURL
 
 interface IAcknowledgementsProps {
   /** The function to call when the dialog should be dismissed. */
@@ -62,9 +62,8 @@ export class Acknowledgements extends React.Component<
 
   private renderLicenses(licenses: Licenses) {
     const elements = []
-    for (const [index, key] of Object.keys(licenses).sort().entries()) {
-      // The first entry is Desktop itself. We don't need to thank us.
-      if (index === 0) {
+    for (const key of Object.keys(licenses).sort()) {
+      if (key === `gitea-desktop@${this.props.applicationVersion}`) {
         continue
       }
 
@@ -108,8 +107,12 @@ export class Acknowledgements extends React.Component<
     let desktopLicense: JSX.Element | null = null
     if (licenses) {
       const key = `desktop@${this.props.applicationVersion}`
-      const entry = licenses[key]
-      desktopLicense = <p className="license-text">{entry.sourceText}</p>
+      const entry =
+        licenses[key] ??
+        licenses[`gitea-desktop@${this.props.applicationVersion}`]
+      desktopLicense = entry ? (
+        <p className="license-text">{entry.sourceText}</p>
+      ) : null
     }
 
     return (

@@ -18,11 +18,14 @@ import { encodePathAsUrl } from '../../lib/path'
 import { isOSNoLongerSupportedByElectron } from '../../lib/get-os'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
 import { formatDate } from '../../lib/format-date'
+import {
+  ProjectIssuesURL,
+  ProjectReleasesURL,
+  ProjectURL,
+  UnofficialNotice,
+} from '../../lib/branding'
 
-const logoPath = __DARWIN__
-  ? 'static/logo-64x64@2x.png'
-  : 'static/windows-logo-64x64@2x.png'
-const DesktopLogo = encodePathAsUrl(__dirname, logoPath)
+const DesktopLogo = encodePathAsUrl(__dirname, 'static/gitea.png')
 
 interface IAboutProps {
   /**
@@ -220,9 +223,7 @@ export class About extends React.Component<IAboutProps> {
         <DialogError>
           This operating system is no longer supported. Software updates have
           been disabled.{' '}
-          <LinkButton uri="https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/supported-operating-systems">
-            Supported operating systems
-          </LinkButton>
+          <LinkButton uri={ProjectURL}>Supported operating systems</LinkButton>
         </DialogError>
       )
     }
@@ -232,7 +233,8 @@ export class About extends React.Component<IAboutProps> {
         <DialogError>
           Couldn't determine the last time an update check was performed. You
           may be running an old version. Please try manually checking for
-          updates and contact GitHub Support if the problem persists
+          updates and report the issue to this project's maintainers if the
+          problem persists
         </DialogError>
       )
     }
@@ -250,9 +252,7 @@ export class About extends React.Component<IAboutProps> {
         <p className="no-padding">Looking for the latest features?</p>
         <p className="no-padding">
           Check out the{' '}
-          <LinkButton uri="https://desktop.github.com/beta">
-            Beta Channel
-          </LinkButton>
+          <LinkButton uri={ProjectReleasesURL}>Project releases</LinkButton>
         </p>
       </div>
     )
@@ -280,7 +280,8 @@ export class About extends React.Component<IAboutProps> {
           <Row className="logo">
             <img src={DesktopLogo} alt="Gitea Desktop" width="64" height="64" />
           </Row>
-          <h1 id={titleId}>About {name}</h1>
+          <h1 id={titleId}>About {name} Unofficial</h1>
+          <p>{UnofficialNotice}</p>
           <p className="no-padding">
             <span className="selectable-text">
               {versionText} ({this.props.applicationArchitecture})
@@ -293,7 +294,7 @@ export class About extends React.Component<IAboutProps> {
           <div className="terms-and-license-container">
             <p className="no-padding terms-and-license">
               <LinkButton onClick={this.props.onShowTermsAndConditions}>
-                Terms and Conditions
+                License and Privacy
               </LinkButton>
             </p>
             <p className="no-padding terms-and-license">
@@ -302,8 +303,8 @@ export class About extends React.Component<IAboutProps> {
               </LinkButton>
             </p>
             <p className="terms-and-license">
-              <LinkButton uri="https://gh.io/copilot-for-desktop-transparency">
-                Responsible use of Copilot in Gitea Desktop
+              <LinkButton uri={ProjectIssuesURL}>
+                Report an issue with Gitea Desktop Unofficial
               </LinkButton>
             </p>
           </div>

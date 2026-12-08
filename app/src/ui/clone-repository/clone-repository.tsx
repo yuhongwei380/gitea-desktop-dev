@@ -226,6 +226,9 @@ export class CloneRepository extends React.Component<
   }
 
   public componentDidMount() {
+    if (this.props.selectedTab === CloneRepositoryTab.DotCom) {
+      this.onTabClicked(CloneRepositoryTab.Enterprise)
+    }
     const initialURL = this.props.initialURL
     if (initialURL) {
       this.updateUrl(initialURL)
@@ -270,11 +273,12 @@ export class CloneRepository extends React.Component<
         loading={this.state.loading}
       >
         <TabBar
-          onTabClicked={this.onTabClicked}
-          selectedIndex={this.props.selectedTab}
+          onTabClicked={this.onVisibleTabClicked}
+          selectedIndex={
+            this.props.selectedTab === CloneRepositoryTab.Generic ? 1 : 0
+          }
         >
-          <span id="dotcom-tab">GitHub.com</span>
-          <span id="enterprise-tab">GitHub Enterprise</span>
+          <span id="enterprise-tab">Gitea</span>
           <span id="url-tab">URL</span>
         </TabBar>
 
@@ -327,6 +331,12 @@ export class CloneRepository extends React.Component<
       <DialogFooter>
         <OkCancelButtonGroup okButtonText="Clone" okButtonDisabled={disabled} />
       </DialogFooter>
+    )
+  }
+
+  private onVisibleTabClicked = (index: number) => {
+    this.onTabClicked(
+      index === 0 ? CloneRepositoryTab.Enterprise : CloneRepositoryTab.Generic
     )
   }
 
@@ -522,7 +532,7 @@ export class CloneRepository extends React.Component<
         return (
           <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
             <div>
-              Sign in to your GitHub.com account to access your repositories.
+              Sign in to your Gitea account to access your repositories.
             </div>
           </CallToAction>
         )
@@ -533,8 +543,8 @@ export class CloneRepository extends React.Component<
             onAction={this.signInEnterprise}
           >
             <div>
-              If you are using GitHub Enterprise at work, sign in to it to get
-              access to your repositories.
+              If you are using Gitea at work, sign in to it to get access to
+              your repositories.
             </div>
           </CallToAction>
         )
@@ -728,6 +738,10 @@ export class CloneRepository extends React.Component<
   private async resolveCloneInfo(): Promise<IAPIRepositoryCloneInfo | null> {
     const { url, lastParsedIdentifier } = this.getSelectedTabState()
 
+    if (parseRemote(url.trim()) === null) {
+      return null
+    }
+
     if (url.endsWith('.wiki.git')) {
       return { url }
     }
@@ -771,7 +785,7 @@ export class CloneRepository extends React.Component<
 
     if (!cloneInfo) {
       const error = new Error(
-        `We couldn't find that repository. Check that you are logged in, the network is accessible, and the URL or repository alias are spelled correctly.`
+        `We couldn't find that repository. Check that you are logged in, the network is accessible, and the full repository URL is spelled correctly.`
       )
       this.setState({ loading: false })
       this.setSelectedTabState({ error })

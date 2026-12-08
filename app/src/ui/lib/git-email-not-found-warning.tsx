@@ -31,7 +31,7 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
     const learnMore = !isAttributableEmail ? (
       <LinkButton
         ariaLabel="Learn more about commit attribution"
-        uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
+        uri="https://docs.gitea.cn/"
       >
         Learn more.
       </LinkButton>
@@ -88,12 +88,12 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
   private getAccountTypeDescription() {
     if (this.props.accounts.length === 1) {
       const accountType = isDotComAccount(this.props.accounts[0])
-        ? 'GitHub'
-        : 'GitHub Enterprise'
+        ? 'Gitea'
+        : 'Gitea'
 
       return `your ${accountType} account`
     }
 
-    return 'either of your GitHub.com nor GitHub Enterprise accounts'
+    return 'either of your Gitea nor Gitea accounts'
   }
 }

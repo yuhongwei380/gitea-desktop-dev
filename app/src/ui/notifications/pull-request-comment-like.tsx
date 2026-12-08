@@ -106,12 +106,7 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
       <div className="timeline-item-container">
         {this.renderDashedTimelineLine('top')}
         <div className={timelineItemClass}>
-          <Avatar
-            accounts={accounts}
-            user={userAvatar}
-            title={null}
-            size={40}
-          />
+          <Avatar accounts={accounts} user={userAvatar} title={null} />
           {this.renderReviewIcon()}
           <div className="summary">
             <LinkButton uri={user.html_url} className="author">

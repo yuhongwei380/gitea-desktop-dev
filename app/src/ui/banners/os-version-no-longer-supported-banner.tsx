@@ -26,9 +26,7 @@ export class OSVersionNoLongerSupportedBanner extends React.Component<{
         <Octicon className="alert-icon" symbol={octicons.alert} />
         This operating system is no longer supported. Software updates have been
         disabled.
-        <LinkButton uri="https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/supported-operating-systems">
-          Support details
-        </LinkButton>
+        <LinkButton uri="https://docs.gitea.cn/">Support details</LinkButton>
       </Banner>
     )
   }

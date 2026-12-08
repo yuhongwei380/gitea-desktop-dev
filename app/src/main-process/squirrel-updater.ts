@@ -1,7 +1,7 @@
 import * as Path from 'path'
 import * as Os from 'os'
 
-import { mkdir, writeFile } from 'fs/promises'
+import { mkdir, rm, writeFile } from 'fs/promises'
 import { spawn, getPathSegments, setPathSegments } from '../lib/process/win32'
 import { pathExists } from '../ui/lib/path-exists'
 
@@ -51,6 +51,10 @@ export async function installWindowsCLI(): Promise<void> {
   await mkdir(binPath, { recursive: true })
   await writeBatchScriptCLITrampoline(binPath)
   await writeShellScriptCLITrampoline(binPath)
+  // Remove only aliases inside our install directory, preserving other CLIs.
+  for (const alias of ['github.bat', 'github', 'gitea.bat', 'gitea']) {
+    await rm(Path.join(binPath, alias), { force: true })
+  }
   try {
     const paths = getPathSegments()
     if (paths.indexOf(binPath) < 0) {
@@ -99,29 +103,29 @@ function resolveVersionedPath(binPath: string, relativePath: string): string {
 function writeBatchScriptCLITrampoline(binPath: string): Promise<void> {
   const versionedPath = resolveVersionedPath(
     binPath,
-    'resources/app/static/github.bat'
+    'resources/app/static/gitea-desktop.bat'
   )
 
   const trampoline = `@echo off\n"%~dp0\\${versionedPath}" %*`
-  const trampolinePath = Path.join(binPath, 'github.bat')
+  const trampolinePath = Path.join(binPath, 'gitea-desktop.bat')
 
   return writeFile(trampolinePath, trampoline)
 }
 
 function writeShellScriptCLITrampoline(binPath: string): Promise<void> {
   // The path we get from `resolveVersionedPath` is a Win32 relative
-  // path (something like `..\app-2.5.0\resources\app\static\github.sh`).
+  // path (something like `..\app-0.0.1\resources\app\static\gitea-desktop.sh`).
   // We need to make sure it's a POSIX path in order for WSL to be able
   // to resolve it. See https://github.com/desktop/desktop/issues/4998
   const versionedPath = resolveVersionedPath(
     binPath,
-    'resources/app/static/github.sh'
+    'resources/app/static/gitea-desktop.sh'
   ).replace(/\\/g, '/')
 
   const trampoline = `#!/usr/bin/env bash
   DIR="$( cd "$( dirname "\$\{BASH_SOURCE[0]\}" )" && pwd )"
   sh "$DIR/${versionedPath}" "$@"`
-  const trampolinePath = Path.join(binPath, 'github')
+  const trampolinePath = Path.join(binPath, 'gitea-desktop')
 
   return writeFile(trampolinePath, trampoline, { encoding: 'utf8', mode: 755 })
 }

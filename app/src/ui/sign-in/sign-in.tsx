@@ -14,6 +14,7 @@ import { Dialog, DialogError, DialogContent, DialogFooter } from '../dialog'
 
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Ref } from '../lib/ref'
+import { AuthenticationForm } from '../lib/authentication-form'
 import { getHTMLURL } from '../../lib/api'
 
 interface ISignInProps {
@@ -28,9 +29,7 @@ interface ISignInState {
   readonly endpoint: string
 }
 
-const SignInWithBrowserTitle = __DARWIN__
-  ? 'Sign in Using Your Browser'
-  : 'Sign in using your browser'
+const SignInWithBrowserTitle = 'Sign in to Gitea'
 
 const DefaultTitle = 'Sign in'
 
@@ -44,6 +43,7 @@ const browserSignInInfoContent = (
 
 export class SignIn extends React.Component<ISignInProps, ISignInState> {
   private readonly dialogRef = React.createRef<Dialog>()
+  private readonly authenticationFormRef = React.createRef<AuthenticationForm>()
 
   public constructor(props: ISignInProps) {
     super(props)
@@ -95,7 +95,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
           .then(() => this.props.dispatcher.setSignInEndpoint(state.endpoint))
         break
       case SignInStep.Authentication:
-        this.props.dispatcher.requestBrowserAuthentication()
+        this.authenticationFormRef.current?.submit()
         break
       case SignInStep.Success:
         this.onDismissed()
@@ -112,7 +112,11 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
   private renderFooter(): JSX.Element | null {
     const state = this.props.signInState
 
-    if (!state || state.kind === SignInStep.Success) {
+    if (
+      !state ||
+      state.kind === SignInStep.Success ||
+      state.kind === SignInStep.Authentication
+    ) {
       return null
     }
 
@@ -120,9 +124,6 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
 
     let primaryButtonText: string
     const stepKind = state.kind
-    const continueWithBrowserLabel = __DARWIN__
-      ? 'Continue With Browser'
-      : 'Continue with browser'
 
     switch (state.kind) {
       case SignInStep.EndpointEntry:
@@ -130,10 +131,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
         primaryButtonText = 'Continue'
         break
       case SignInStep.ExistingAccountWarning:
-        primaryButtonText = continueWithBrowserLabel
-        break
-      case SignInStep.Authentication:
-        primaryButtonText = continueWithBrowserLabel
+        primaryButtonText = 'Continue'
         break
       default:
         return assertNever(state, `Unknown sign in step ${stepKind}`)
@@ -180,6 +178,17 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
     )
   }
 
+  private onBrowserSignInRequested = () => {
+    this.props.dispatcher.requestBrowserAuthentication()
+  }
+
+  private onTokenSignInRequested = (token: string) => {
+    const state = this.props.signInState
+    if (state?.kind === SignInStep.Authentication) {
+      this.props.dispatcher.requestTokenAuthentication(state.endpoint, token)
+    }
+  }
+
   private renderAuthenticationStep(state: IAuthenticationState) {
     const credentialHelperInfo =
       this.props.isCredentialHelperSignIn && this.props.credentialHelperUrl ? (
@@ -192,7 +201,13 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
     return (
       <DialogContent>
         {credentialHelperInfo}
-        {browserSignInInfoContent}
+        <AuthenticationForm
+          ref={this.authenticationFormRef}
+          embedded={true}
+          loading={state.loading}
+          onBrowserSignInRequested={this.onBrowserSignInRequested}
+          onTokenSignInRequested={this.onTokenSignInRequested}
+        />
       </DialogContent>
     )
   }

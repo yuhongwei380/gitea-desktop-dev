@@ -13,6 +13,19 @@ describe('StatsStore', () => {
     return statsDb
   }
 
+  it('never uploads opt-in status with the default transport', async t => {
+    const fetch = t.mock.method(globalThis, 'fetch', () => {
+      throw new Error('Telemetry must stay local')
+    })
+    const store = new StatsStore(
+      await createStatsDb(),
+      new TestActivityMonitor()
+    )
+    await store.setOptOut(false, true)
+    await store.setOptOut(true, true)
+    assert.equal(fetch.mock.callCount(), 0)
+  })
+
   it("unsubscribes from the activity monitor when it's no longer needed", async () => {
     const statsDb = await createStatsDb()
     const activityMonitor = new TestActivityMonitor()

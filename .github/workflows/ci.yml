@@ -6,7 +6,7 @@ on:
   workflow_call:
     inputs:
       repository:
-        default: desktop/desktop
+        default: ''
         required: false
         type: string
       ref:
@@ -19,13 +19,7 @@ on:
       environment:
         type: string
         required: true
-      sign:
-        type: boolean
-        default: true
-        required: false
     secrets:
-      AZURE_CODE_SIGNING_TENANT_ID:
-      AZURE_CODE_SIGNING_CLIENT_ID:
       DESKTOP_OAUTH_CLIENT_ID:
       DESKTOP_OAUTH_CLIENT_SECRET:
       APPLE_ID:
@@ -67,16 +61,21 @@ jobs:
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
-      id-token: write
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14-xlarge, windows-2022]
-        arch: [x64, arm64]
         include:
-          - os: macos-14-xlarge
+          - os: macos-15-intel
+            arch: x64
+            friendlyName: macOS
+          - os: macos-15
+            arch: arm64
             friendlyName: macOS
           - os: windows-2022
+            arch: x64
+            friendlyName: Windows
+          - os: windows-2022
+            arch: arm64
             friendlyName: Windows
     timeout-minutes: 60
     environment: ${{ inputs.environment }}
@@ -137,30 +136,12 @@ jobs:
         run: yarn test:unit
       - name: Run script tests
         run: yarn test:script
-      - name: Install Azure Code Signing Client
-        if: ${{ runner.os == 'Windows' && inputs.sign }}
-        run: |
-          $acsZip = Join-Path $env:RUNNER_TEMP "acs.zip"
-          $acsDir = Join-Path $env:RUNNER_TEMP "acs"
-          Invoke-WebRequest -Uri https://www.nuget.org/api/v2/package/Microsoft.Trusted.Signing.Client/1.0.95 -OutFile $acsZip -Verbose
-          Expand-Archive $acsZip -Destination $acsDir -Force -Verbose
-          # Replace ancient signtool in electron-winstall with one that supports ACS
-          Copy-Item -Path "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\*" -Include signtool.exe,signtool.exe.manifest,Microsoft.Windows.Build.Signing.mssign32.dll.manifest,mssign32.dll,Microsoft.Windows.Build.Signing.wintrust.dll.manifest,wintrust.dll,Microsoft.Windows.Build.Appx.AppxSip.dll.manifest,AppxSip.dll,Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest,AppxPackaging.dll,Microsoft.Windows.Build.Appx.OpcServices.dll.manifest,OpcServices.dll -Destination "node_modules\electron-winstaller\vendor" -Verbose
-      - name: Azure Login (OIDC)
-        if: ${{ runner.os == 'Windows' && inputs.sign }}
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CODE_SIGNING_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_CODE_SIGNING_TENANT_ID }}
-          allow-no-subscriptions: true
       - name: Package production app
         run: yarn package
         env:
           npm_config_arch: ${{ matrix.arch }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_CODE_SIGNING_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CODE_SIGNING_CLIENT_ID }}
       - name: Upload macOS build artifacts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         if: ${{ inputs.upload-artifacts && runner.os == 'macOS' }}
         with:
           name: ${{matrix.friendlyName}}-${{matrix.arch}}
@@ -170,7 +151,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Windows build artifacts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         if: ${{ inputs.upload-artifacts && runner.os == 'Windows' }}
         with:
           name: ${{matrix.friendlyName}}-${{matrix.arch}}

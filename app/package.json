@@ -2,24 +2,22 @@
   "name": "gitea-desktop",
   "productName": "Gitea Desktop",
   "bundleID": "com.gitea.Desktop",
-  "companyName": "Gitea",
+  "companyName": "Gitea Desktop Unofficial",
   "version": "0.0.1",
   "main": "./main.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/desktop/desktop.git"
+    "url": "https://github.com/yuhongwei380/gitea-desktop-dev.git"
   },
-  "description": "Git client for self-hosted Gitea instances",
+  "description": "Gitea Desktop Unofficial — independent Git client for Gitea instances",
   "author": {
-    "name": "Gitea",
-    "email": "contact@gitea.io",
-    "url": "https://gitea.io/"
+    "name": "Gitea Desktop Unofficial contributors",
+    "url": "https://github.com/yuhongwei380/gitea-desktop-dev"
   },
   "license": "MIT",
   "dependencies": {
     "@floating-ui/react-dom": "^2.1.2",
     "@github/alive-client": "^1.2.0",
-    "@github/copilot-sdk": "^0.1.29",
     "@xterm/xterm": "^5.5.0",
     "app-path": "^3.3.0",
     "byline": "^5.0.0",

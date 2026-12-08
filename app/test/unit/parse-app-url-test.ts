@@ -14,7 +14,7 @@ describe('parseAppURL', () => {
   describe('oauth', () => {
     it('returns right name', () => {
       const result = parseAppURL(
-        'x-github-client://oauth?code=18142422&state=e4cd2dea-1567-46aa-8eb2-c7f56e943187'
+        'x-gitea-desktop-auth://oauth?code=18142422&state=e4cd2dea-1567-46aa-8eb2-c7f56e943187'
       )
       assert.equal(result.name, 'oauth')
 

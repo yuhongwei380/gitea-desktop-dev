@@ -3,14 +3,8 @@ import * as React from 'react'
 import { encodePathAsUrl } from '../../lib/path'
 
 const CodeImage = encodePathAsUrl(__dirname, 'static/code.svg')
-const TeamDiscussionImage = encodePathAsUrl(
-  __dirname,
-  'static/github-for-teams.svg'
-)
-const CloudServerImage = encodePathAsUrl(
-  __dirname,
-  'static/github-for-business.svg'
-)
+const TeamDiscussionImage = encodePathAsUrl(__dirname, 'static/gitea.png')
+const CloudServerImage = encodePathAsUrl(__dirname, 'static/gitea.png')
 
 export class TutorialWelcome extends React.Component {
   public render() {

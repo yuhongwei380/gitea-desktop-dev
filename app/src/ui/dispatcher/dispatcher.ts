@@ -6,7 +6,6 @@ import {
   IAPIFullRepository,
   IAPICheckSuite,
   IAPIRepoRuleset,
-  getDotComAPIEndpoint,
   IAPICreatePushProtectionBypassResponse,
 } from '../../lib/api'
 import { shell } from '../../lib/app-shell'
@@ -1568,19 +1567,11 @@ export class Dispatcher {
     endpoint: string,
     resultCallback?: (result: SignInResult) => void
   ) {
-    if (
-      endpoint === getDotComAPIEndpoint() ||
-      new URL(endpoint).hostname === 'github.com'
-    ) {
-      this.appStore._beginDotComSignIn(resultCallback)
-      this.requestBrowserAuthentication()
-    } else {
-      this.appStore._beginEnterpriseSignIn(resultCallback)
-      this.appStore
-        ._setSignInEndpoint(endpoint)
-        .then(() => this.requestBrowserAuthentication())
-        .catch(e => log.error(`Error setting sign in endpoint`, e))
-    }
+    this.appStore._beginEnterpriseSignIn(resultCallback)
+    this.appStore
+      ._setSignInEndpoint(endpoint)
+      .then(() => this.requestBrowserAuthentication())
+      .catch(e => log.error(`Error setting sign in endpoint`, e))
   }
 
   /**
@@ -1890,7 +1881,7 @@ export class Dispatcher {
     }
     if (!isRepositoryWithGitHubRepository(repository)) {
       log.warn(
-        `Received a non-GitHub repository when opening repository from URL: ${url}`
+        `Received a non-Gitea repository when opening repository from URL: ${url}`
       )
       return null
     }

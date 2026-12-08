@@ -1,110 +1,82 @@
-# Gitea Desktop
+# Gitea Desktop Unofficial
 
-Gitea Desktop is an open-source [Electron](https://www.electronjs.org/)-based
-Git client for [self-hosted Gitea](https://gitea.io/) instances. It is written in [TypeScript](https://www.typescriptlang.org) and
-uses [React](https://reactjs.org/). Forked from [GitHub Desktop](https://desktop.github.com).
+<img src="app/static/logos/gitea.png" width="128" alt="Gitea Desktop Unofficial logo" />
 
-<picture>
-  <source
-    srcset="https://user-images.githubusercontent.com/634063/202742848-63fa1488-6254-49b5-af7c-96a6b50ea8af.png"
-    media="(prefers-color-scheme: dark)"
-  />
-  <img
-    width="1072"
-    src="https://user-images.githubusercontent.com/634063/202742985-bb3b3b94-8aca-404a-8d8a-fd6a6f030672.png"
-    alt="A screenshot of the GitHub Desktop application showing changes being viewed and committed with two attributed co-authors"
-  />
-</picture>
+An independent, unofficial Git desktop client for Gitea, built with Electron,
+TypeScript, and React. This project is not affiliated with or endorsed by Gitea.
 
-## Where can I get it?
+## Download and updates
 
-Download the official installer for your operating system:
+Download installers from this repository's [Releases](https://github.com/yuhongwei380/gitea-desktop-dev/releases).
+Builds target Windows, macOS (Intel and Apple Silicon), and Linux.
+Unsigned builds may require confirmation from your operating system.
 
- - [macOS](https://central.github.com/deployments/desktop/desktop/latest/darwin)
- - [macOS (Apple silicon)](https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64)
- - [Windows](https://central.github.com/deployments/desktop/desktop/latest/win32)
- - [Windows machine-wide install](https://central.github.com/deployments/desktop/desktop/latest/win32?format=msi)
+Automatic updates are disabled until this project has its own compatible update
+feed. This application never installs GitHub Desktop updates. Install a release
+from this repository to update manually.
 
-Linux is not officially supported; however, you can find installers created for Linux from a fork of GitHub Desktop in the [Community Releases](https://github.com/desktop/desktop#community-releases) section.
+## Connect to Gitea
 
-### Beta Channel
+Add your Gitea instance URL and sign in with a Personal Access Token generated in
+your instance's **Settings → Applications**. Browser sign-in requires an OAuth2
+application registered with that instance and credentials supplied when building:
+`DESKTOP_OAUTH_CLIENT_ID` and `DESKTOP_OAUTH_CLIENT_SECRET`. The production callback
+is `x-gitea-desktop-auth://oauth`; development uses `x-gitea-desktop-dev-auth://oauth`.
 
-Want to test out new features and get fixes before everyone else? Install the
-beta channel to get access to early builds of Desktop:
+Clone with a complete HTTPS or SSH repository URL, for example
+`https://git.example.com/owner/repository.git`. No default hosting provider is
+inferred from `owner/repository`.
 
- - [macOS](https://central.github.com/deployments/desktop/desktop/latest/darwin?env=beta)
- - [macOS (Apple silicon)](https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64?env=beta)
- - [Windows](https://central.github.com/deployments/desktop/desktop/latest/win32?env=beta)
- - [Windows (ARM64)](https://central.github.com/deployments/desktop/desktop/latest/win32-arm64?env=beta)
+## Desktop command and coexistence
 
-The release notes for the latest beta versions are available [here](https://desktop.github.com/release-notes/?env=beta).
+The desktop launcher command is **`gitea-desktop`**:
 
-### Past Releases
-You can find past releases at https://desktop.githubusercontent.com. After installation of a past version, the auto update functionality will attempt to download the latest version. 
+```sh
+gitea-desktop open /path/to/repository
+gitea-desktop clone https://git.example.com/owner/repository.git
+```
 
-### Community Releases
+On Windows, installation adds the app's own `bin` directory to the user PATH.
+On macOS, use the application's install command-line tool action.
+The desktop command is separate from Gitea's CLI tools and does not replace
+`gt`, `tea`, or a separately installed `gitea` server command.
 
-There are several community-supported package managers that can be used to
-install GitHub Desktop:
- - Windows users can install using [winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/) `c:\> winget install github-desktop` or [Chocolatey](https://chocolatey.org/) `c:\> choco install github-desktop`
- - macOS users can install using [Homebrew](https://brew.sh/) package manager:
-      `$ brew install --cask github`
+Gitea Desktop uses its own executable, application identity, data directory,
+single-instance lock, and `x-gitea-client` / `x-gitea-desktop-auth` protocols.
+It can run alongside GitHub Desktop. Migration removes legacy desktop aliases
+only when they belong to this application; another installation's commands and
+protocol handlers are preserved.
 
-Installers for various Linux distributions can be found on the
-[`shiftkey/desktop`](https://github.com/shiftkey/desktop) fork.
+## Privacy
 
-## Is GitHub Desktop right for me? What are the primary areas of focus?
+Usage statistics and crash reports are not uploaded. Diagnostic logs remain on
+your device. Avatars use URLs returned by the configured server, with a local
+fallback. GitHub Copilot integration is unavailable. Git and Gitea operations
+communicate with the servers you configure. Git remotes hosted elsewhere remain
+usable as ordinary Git repositories.
 
-[This document](https://github.com/desktop/desktop/blob/development/docs/process/what-is-desktop.md) describes the focus of GitHub Desktop and who the product is most useful for.
+## Development
 
-## I have a problem with GitHub Desktop
+Install Node.js 24 and the vendored Yarn dependencies, then build:
 
-Note: The [GitHub Desktop Code of Conduct](https://github.com/desktop/desktop/blob/development/CODE_OF_CONDUCT.md) applies in all interactions relating to the GitHub Desktop project.
+```sh
+node vendor/yarn-1.21.1.js install
+node vendor/yarn-1.21.1.js build:prod
+node vendor/yarn-1.21.1.js package
+```
 
-First, please search the [open issues](https://github.com/desktop/desktop/issues?q=is%3Aopen)
-and [closed issues](https://github.com/desktop/desktop/issues?q=is%3Aclosed)
-to see if your issue hasn't already been reported (it may also be fixed).
+Use `RELEASE_CHANNEL=production` for a production app. Unsigned packaging uses
+`RELEASE_CHANNEL=development`; this does not change the already built app's identity.
+See [build documentation](docs/contributing/setup.md) for prerequisites.
 
-There is also a list of [known issues](https://github.com/desktop/desktop/blob/development/docs/known-issues.md)
-that are being tracked against Desktop, and some of these issues have workarounds.
+Publishing a GitHub Release triggers `.github/workflows/release.yml`, which builds
+the release tag and attaches installers. Pushing a tag alone does not trigger that
+workflow. A manual run can also build an existing tag. GitHub is used for source
+hosting, issue tracking, and release artifact distribution.
 
-If you can't find an issue that matches what you're seeing, open a [new issue](https://github.com/desktop/desktop/issues/new/choose),
-choose the right template and provide us with enough information to investigate
-further.
+## License and origin
 
-## The issue I reported isn't fixed yet. What can I do?
-
-If nobody has responded to your issue in a few days, you're welcome to respond to it with a friendly ping in the issue. Please do not respond more than a second time if nobody has responded. The GitHub Desktop maintainers are constrained in time and resources, and diagnosing individual configurations can be difficult and time consuming. While we'll try to at least get you pointed in the right direction, we can't guarantee we'll be able to dig too deeply into any one person's issue.
-
-## How can I contribute to GitHub Desktop?
-
-The [CONTRIBUTING.md](./.github/CONTRIBUTING.md) document will help you get setup and
-familiar with the source. The [documentation](docs/) folder also contains more
-resources relevant to the project.
-
-If you're looking for something to work on, check out the [help wanted](https://github.com/desktop/desktop/issues?q=is%3Aissue+is%3Aopen+label%3A%22help%20wanted%22) label.
-
-## Building Desktop
-
-To setup your development environment for building Desktop, check out: [`setup.md`](./docs/contributing/setup.md).
-
-## More Resources
-
-See [desktop.github.com](https://desktop.github.com) for more product-oriented
-information about GitHub Desktop.
-
-See our [getting started documentation](https://docs.github.com/en/desktop/overview/getting-started-with-github-desktop) for more information on how to set up, authenticate, and configure GitHub Desktop.
-
-## License
-
-**[MIT](LICENSE)**
-
-The MIT license grant is not for GitHub's trademarks, which include the logo
-designs. GitHub reserves all trademark and copyright rights in and to all
-GitHub trademarks. GitHub's logos include, for instance, the stylized
-Invertocat designs that include "logo" in the file title in the following
-folder: [logos](app/static/logos).
-
-GitHub® and its stylized versions and the Invertocat mark are GitHub's
-Trademarks or registered Trademarks. When using GitHub's logos, be sure to
-follow the GitHub [logo guidelines](https://github.com/logos).
+Released under the [MIT license](LICENSE). This project derives from the MIT-licensed
+GitHub Desktop source. Upstream copyright notices and dependency licenses are
+retained; they do not imply affiliation or endorsement. The Gitea logo identifies
+the software this unofficial client works with and does not imply an official product.

@@ -12,28 +12,19 @@ import {
   getWindowsInstallerName,
   shouldMakeDelta,
   getUpdatesURL,
-  isPublishable,
   getBundleSizes,
   getDistRoot,
   getDistArchitecture,
   getIconDirectory,
 } from './dist-info'
-import { isGitHubActions } from './build-platforms'
 import { existsSync, rmSync, writeFileSync } from 'fs'
 import { getVersion } from '../app/package-info'
 import { rename } from 'fs/promises'
 import { join } from 'path'
-import { assertNonNullable } from '../app/src/lib/fatal-error'
 
 const distPath = getDistPath()
 const productName = getProductName()
 const outputDir = getDistRoot()
-
-const assertExistsSync = (path: string) => {
-  if (!existsSync(path)) {
-    throw new Error(`Expected ${path} to exist`)
-  }
-}
 
 if (process.platform === 'darwin') {
   packageOSX()
@@ -59,9 +50,12 @@ function packageLinux() {
   const appDir = path.basename(distPath)
 
   console.log('Packaging for Linux…')
-  cp.execSync(`tar -czf "${archivePath}" -C "${path.dirname(distPath)}" "${appDir}"`, {
-    stdio: 'inherit',
-  })
+  cp.execSync(
+    `tar -czf "${archivePath}" -C "${path.dirname(distPath)}" "${appDir}"`,
+    {
+      stdio: 'inherit',
+    }
+  )
   console.log(`Created ${archivePath}`)
 }
 
@@ -91,9 +85,7 @@ function packageOSX() {
   }
 
   console.log('Packaging for macOS…')
-  cp.execSync(
-    `ditto -ck --keepParent "${appBundle}" "${dest}"`
-  )
+  cp.execSync(`ditto -ck --keepParent "${appBundle}" "${dest}"`)
 }
 
 function packageWindows() {
@@ -116,15 +108,12 @@ function packageWindows() {
     process.exit(1)
   }
 
-  const iconUrl = 'https://desktop.githubusercontent.com/app-icon.ico'
-
   const nugetPkgName = getWindowsIdentifierName()
   const options: electronInstaller.Options = {
     name: nugetPkgName,
     appDirectory: distPath,
     outputDirectory: outputDir,
     authors: getCompanyName(),
-    iconUrl: iconUrl,
     setupIcon: iconSource,
     loadingGif: splashScreenPath,
     exe: `${nugetPkgName}.exe`,
@@ -139,26 +128,6 @@ function packageWindows() {
     // disabled releases.
     url.searchParams.set('bypassStaggeredRelease', '1')
     options.remoteReleases = url.toString()
-  }
-
-  if (isGitHubActions() && isPublishable()) {
-    assertNonNullable(process.env.RUNNER_TEMP, 'Missing RUNNER_TEMP env var')
-
-    const acsPath = join(process.env.RUNNER_TEMP, 'acs')
-    const dlibPath = join(acsPath, 'bin', 'x64', 'Azure.CodeSigning.Dlib.dll')
-
-    assertExistsSync(dlibPath)
-
-    const metadataPath = join(acsPath, 'metadata.json')
-    const acsMetadata = {
-      Endpoint: 'https://wus3.codesigning.azure.net/',
-      CodeSigningAccountName: 'GitHubInc',
-      CertificateProfileName: 'GitHubInc',
-      CorrelationId: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
-    }
-    writeFileSync(metadataPath, JSON.stringify(acsMetadata))
-
-    options.signWithParams = `/v /fd SHA256 /tr "http://timestamp.acs.microsoft.com" /td SHA256 /dlib "${dlibPath}" /dmdf "${metadataPath}"`
   }
 
   console.log('Packaging for Windows…')

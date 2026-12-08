@@ -58,7 +58,7 @@ export async function findAccountForRemoteURL(
       allAccounts.find(a => {
         const htmlURL = getHTMLURL(a.endpoint)
         const parsedEndpoint = URL.parse(htmlURL)
-        return parsedURL.hostname === parsedEndpoint.hostname
+        return parsedURL.hostname === parsedEndpoint.host
       }) || null
 
     // If we find an account whose hostname matches the URL to be cloned, it's
@@ -93,7 +93,7 @@ export async function findAccountForRemoteURL(
     for (const account of sortedAccounts) {
       if (hostname != null) {
         const htmlURL = URL.parse(getHTMLURL(account.endpoint))
-        const accountHost = htmlURL.hostname
+        const accountHost = htmlURL.host
         if (accountHost !== hostname) {
           continue
         }

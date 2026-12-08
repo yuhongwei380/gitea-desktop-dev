@@ -29,8 +29,7 @@ import { BypassReasonType } from '../ui/secret-scanning/bypass-push-protection-d
 
 const envEndpoint = process.env['DESKTOP_GITEA_API_ENDPOINT']
 const envHTMLURL = process.env['DESKTOP_GITEA_HTML_URL']
-const envAdditionalCookies =
-  process.env['DESKTOP_GITEA_ADDITIONAL_COOKIES']
+const envAdditionalCookies = process.env['DESKTOP_GITEA_ADDITIONAL_COOKIES']
 
 if (envAdditionalCookies !== undefined) {
   document.cookie += '; ' + envAdditionalCookies
@@ -127,17 +126,23 @@ interface IFetchAllOptions<T> {
 
 const ClientID = process.env.TEST_ENV ? '' : __OAUTH_CLIENT_ID__
 const ClientSecret = process.env.TEST_ENV ? '' : __OAUTH_SECRET__
+export const isOAuthConfigured = Boolean(ClientID && ClientSecret)
 
 if (!ClientID || !ClientID.length || !ClientSecret || !ClientSecret.length) {
   log.warn(
-    `DESKTOP_OAUTH_CLIENT_ID and/or DESKTOP_OAUTH_SECRET is undefined. OAuth sign-in will be disabled. Use Personal Access Token sign-in, or create an OAuth app in your Gitea: Settings → Applications → Create OAuth2 Application, then set the env vars.`
+    `DESKTOP_OAUTH_CLIENT_ID and/or DESKTOP_OAUTH_CLIENT_SECRET is undefined. OAuth sign-in will be disabled. Use Personal Access Token sign-in, or create an OAuth app in your Gitea: Settings → Applications → Create OAuth2 Application, then set the env vars.`
   )
 }
 
 export type GitHubAccountType = 'User' | 'Organization'
 
 /** The OAuth scopes we want to request (Gitea compatible) */
-const oauthScopes = ['read:repository', 'write:repository', 'read:user', 'write:user']
+const oauthScopes = [
+  'read:repository',
+  'write:repository',
+  'read:user',
+  'write:user',
+]
 
 /**
  * Information about a repository as returned by the GitHub API.
@@ -2251,7 +2256,7 @@ export async function fetchUser(
  */
 export function getEndpointForRepository(url: string): string {
   const parsed = URL.parse(url)
-  return `${parsed.protocol}//${parsed.hostname}/api/v1`
+  return `${parsed.protocol}//${parsed.host}/api/v1`
 }
 
 /**
@@ -2265,7 +2270,7 @@ export function getHTMLURL(endpoint: string): string {
   }
 
   const parsed = URL.parse(endpoint)
-  return `${parsed.protocol}//${parsed.hostname}`
+  return `${parsed.protocol}//${parsed.host}`
 }
 
 /**
@@ -2353,9 +2358,7 @@ function tryUpdateEndpointVersionFromResponse(
   endpoint: string,
   response: Response
 ) {
-  const version =
-    response.headers.get('x-gitea-version') ??
-    response.headers.get('x-github-enterprise-version')
+  const version = response.headers.get('x-gitea-version')
   if (version !== null) {
     updateEndpointVersion(endpoint, version)
   }

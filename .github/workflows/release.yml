@@ -19,17 +19,19 @@ env:
 jobs:
   build:
     # macOS: macAssetLabel makes Apple Silicon vs Intel obvious in the Actions UI.
-    name: Build ${{ matrix.friendlyName }} ${{ matrix.macAssetLabel || matrix.arch }}
+    name:
+      Build ${{ matrix.friendlyName }} ${{ matrix.macAssetLabel || matrix.arch
+      }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15-intel
             arch: x64
             friendlyName: macOS
             macAssetLabel: macos-intel-x64
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             friendlyName: macOS
             macAssetLabel: macos-apple-silicon-arm64
@@ -91,7 +93,8 @@ jobs:
           RELEASE_CHANNEL: production
           NODE_ENV: production
           DESKTOP_OAUTH_CLIENT_ID: ${{ secrets.DESKTOP_OAUTH_CLIENT_ID }}
-          DESKTOP_OAUTH_SECRET: ${{ secrets.DESKTOP_OAUTH_SECRET }}
+          DESKTOP_OAUTH_CLIENT_SECRET:
+            ${{ secrets.DESKTOP_OAUTH_CLIENT_SECRET }}
           npm_config_arch: ${{ matrix.arch }}
           TARGET_ARCH: ${{ matrix.arch }}
 
@@ -126,14 +129,14 @@ jobs:
 
       - name: Upload macOS artifact
         if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.macAssetLabel }}
           path: dist/Gitea Desktop-${{ matrix.macAssetLabel }}.zip
 
       - name: Upload Windows artifacts
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: windows-${{ matrix.arch }}
           path: |
@@ -142,7 +145,7 @@ jobs:
 
       - name: Upload Linux artifacts
         if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: linux-${{ matrix.arch }}
           path: |
@@ -156,7 +159,7 @@ jobs:
       contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v7
         with:
           path: artifacts
 
@@ -168,7 +171,7 @@ jobs:
 
       - name: Upload files to GitHub Release
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.release.tag_name }}
           files: release-assets/*
@@ -177,7 +180,7 @@ jobs:
 
       - name: Upload files to release (manual run)
         if: github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag }}
           files: release-assets/*

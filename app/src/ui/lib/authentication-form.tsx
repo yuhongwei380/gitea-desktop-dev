@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { isOAuthConfigured } from '../../lib/api'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Form } from './form'
@@ -15,6 +16,7 @@ export const BrowserRedirectMessage =
 interface IAuthenticationFormProps {
   readonly onBrowserSignInRequested: () => void
   readonly onTokenSignInRequested?: (token: string) => void
+  readonly embedded?: boolean
   readonly loading?: boolean
   readonly additionalButtons?: ReadonlyArray<JSX.Element>
 }
@@ -32,30 +34,44 @@ export class AuthenticationForm extends React.Component<
 > {
   public constructor(props: IAuthenticationFormProps) {
     super(props)
-    this.state = { token: '', useToken: false, showInstructions: false }
+    this.state = { token: '', useToken: true, showInstructions: false }
   }
 
+  public submit = () => this.onSubmit()
+
   public render() {
+    const content = (
+      <>
+        {this.state.useToken
+          ? this.renderTokenAuth()
+          : this.renderBrowserAuth()}
+        <div className="sign-in-instructions-link">
+          <LinkButton onClick={this.showInstructions}>
+            How do I sign in?
+          </LinkButton>
+        </div>
+      </>
+    )
     return (
       <>
-        <Form className="sign-in-form" onSubmit={this.onSubmit}>
-          {this.state.useToken
-            ? this.renderTokenAuth()
-            : this.renderBrowserAuth()}
-          <div className="sign-in-instructions-link">
-            <LinkButton onClick={this.showInstructions}>
-              How do I sign in?
-            </LinkButton>
-          </div>
-        </Form>
+        {this.props.embedded ? (
+          <div className="form-component sign-in-form">{content}</div>
+        ) : (
+          <Form className="sign-in-form" onSubmit={this.onSubmit}>
+            {content}
+          </Form>
+        )}
         {this.state.showInstructions && (
-          <SignInInstructionsDialog
-            onDismissed={() => this.setState({ showInstructions: false })}
-          />
+          <SignInInstructionsDialog onDismissed={this.hideInstructions} />
         )}
       </>
     )
   }
+
+  private hideInstructions = () => this.setState({ showInstructions: false })
+  private onTokenChanged = (token: string) => this.setState({ token })
+  private useBrowser = () => this.setState({ useToken: false, token: '' })
+  private useToken = () => this.setState({ useToken: true })
 
   private showInstructions = () => {
     this.setState({ showInstructions: true })
@@ -70,7 +86,7 @@ export class AuthenticationForm extends React.Component<
           autoFocus={true}
           disabled={this.props.loading}
           value={this.state.token}
-          onValueChanged={token => this.setState({ token })}
+          onValueChanged={this.onTokenChanged}
           placeholder="Paste your token from Gitea Settings → Applications"
         />
         <div className="actions">
@@ -80,12 +96,11 @@ export class AuthenticationForm extends React.Component<
           >
             {this.props.loading ? <Loading /> : null} Sign in with token
           </Button>
-          <Button
-            type="button"
-            onClick={() => this.setState({ useToken: false, token: '' })}
-          >
-            Use browser instead
-          </Button>
+          {isOAuthConfigured && (
+            <Button type="button" onClick={this.useBrowser}>
+              Use browser instead
+            </Button>
+          )}
           {this.props.additionalButtons}
         </div>
       </>
@@ -106,10 +121,7 @@ export class AuthenticationForm extends React.Component<
           Sign in using your browser
           <Octicon symbol={octicons.linkExternal} />
         </Button>
-        <Button
-          type="button"
-          onClick={() => this.setState({ useToken: true })}
-        >
+        <Button type="button" onClick={this.useToken}>
           Or sign in with Personal Access Token
         </Button>
         {this.props.additionalButtons}
@@ -119,7 +131,11 @@ export class AuthenticationForm extends React.Component<
 
   private onSubmit = (event?: React.FormEvent) => {
     event?.preventDefault()
-    if (this.state.useToken && this.state.token && this.props.onTokenSignInRequested) {
+    if (
+      this.state.useToken &&
+      this.state.token &&
+      this.props.onTokenSignInRequested
+    ) {
       this.props.onTokenSignInRequested(this.state.token)
     } else if (!this.state.useToken) {
       this.signInWithBrowser()
@@ -150,22 +166,41 @@ function SignInInstructionsDialog({
           <h3>Option 1: Personal Access Token (recommended)</h3>
           <ol>
             <li>Open your Gitea instance in a browser</li>
-            <li>Go to <strong>Settings</strong> → <strong>Applications</strong> → <strong>Generate New Token</strong></li>
-            <li>Give the token a name (e.g. &quot;Gitea Desktop&quot;) and select the scopes you need</li>
-            <li>Click <strong>Generate Token</strong> and copy the token</li>
+            <li>
+              Go to <strong>Settings</strong> → <strong>Applications</strong> →{' '}
+              <strong>Generate New Token</strong>
+            </li>
+            <li>
+              Give the token a name (e.g. &quot;Gitea Desktop&quot;) and select
+              the scopes you need
+            </li>
+            <li>
+              Click <strong>Generate Token</strong> and copy the token
+            </li>
             <li>Paste the token in the sign-in form above</li>
           </ol>
 
           <h3>Option 2: Sign in with browser (OAuth)</h3>
           <p>
-            For OAuth sign-in, an administrator must create an OAuth2 application
-            in your Gitea instance:
+            For OAuth sign-in, an administrator must create an OAuth2
+            application in your Gitea instance:
           </p>
           <ol>
-            <li>Go to <strong>Settings</strong> → <strong>Applications</strong> → <strong>Create OAuth2 Application</strong></li>
-            <li>Set the redirect URI to: <code>x-gitea-desktop-auth://oauth</code></li>
-            <li>Configure the application and note the Client ID and Client Secret</li>
-            <li>Set <code>DESKTOP_OAUTH_CLIENT_ID</code> and <code>DESKTOP_OAUTH_SECRET</code> when building Gitea Desktop</li>
+            <li>
+              Go to <strong>Settings</strong> → <strong>Applications</strong> →{' '}
+              <strong>Create OAuth2 Application</strong>
+            </li>
+            <li>
+              Set the redirect URI to: <code>x-gitea-desktop-auth://oauth</code>
+            </li>
+            <li>
+              Configure the application and note the Client ID and Client Secret
+            </li>
+            <li>
+              Set <code>DESKTOP_OAUTH_CLIENT_ID</code> and{' '}
+              <code>DESKTOP_OAUTH_CLIENT_SECRET</code> when building Gitea
+              Desktop
+            </li>
           </ol>
           <p>
             If OAuth is not set up, use the Personal Access Token method above.

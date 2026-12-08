@@ -10,7 +10,6 @@ import { getVersion } from '../ui/lib/app-proxy'
 import { formatDate } from './format-date'
 import { offsetFromNow } from './offset-from'
 import { encodePathAsUrl } from './path'
-import { getUserAgent } from './http'
 
 // expects a release note entry to contain a header and then some text
 // example:
@@ -91,27 +90,10 @@ export function getReleaseSummary(
 export async function getChangeLog(
   limit?: number
 ): Promise<ReadonlyArray<ReleaseMetadata>> {
-  const changelogURL = new URL(
-    'https://central.github.com/deployments/desktop/desktop/changelog.json'
+  const changelog: ReadonlyArray<ReleaseMetadata> = JSON.parse(
+    await readFile(Path.join(__dirname, 'static', 'release-notes.json'), 'utf8')
   )
-
-  if (__RELEASE_CHANNEL__ === 'beta' || __RELEASE_CHANNEL__ === 'test') {
-    changelogURL.searchParams.set('env', __RELEASE_CHANNEL__)
-  }
-
-  if (limit !== undefined) {
-    changelogURL.searchParams.set('limit', limit.toString())
-  }
-
-  const response = await fetch(changelogURL.toString(), {
-    headers: { 'user-agent': getUserAgent() },
-  })
-  if (response.ok) {
-    const releases: ReadonlyArray<ReleaseMetadata> = await response.json()
-    return releases
-  } else {
-    return []
-  }
+  return limit === undefined ? changelog : changelog.slice(0, limit)
 }
 
 export async function generateReleaseSummary(
@@ -130,7 +112,9 @@ export async function generateReleaseSummary(
   // to ensure we always show at least the last set of release notes.
   return recentReleases.length > 0
     ? recentReleases.map(getReleaseSummary)
-    : [getReleaseSummary(lastTenReleases[0])]
+    : lastTenReleases.length > 0
+    ? [getReleaseSummary(lastTenReleases[0])]
+    : []
 }
 
 /**

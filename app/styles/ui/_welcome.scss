@@ -339,14 +339,15 @@
   justify-content: center;
   align-items: center;
   display: flex;
-  padding: var(--spacing-quad) 0 0 var(--spacing-quad);
+  padding: var(--spacing-quad);
   position: relative;
   overflow: hidden;
 
   .welcome-graphic {
-    height: 100%;
-    object-fit: cover;
-    object-position: left;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    object-fit: contain;
   }
 }
 

@@ -1,17 +1,15 @@
 import * as React from 'react'
 import { WelcomeStep } from './welcome'
 import { LinkButton } from '../lib/link-button'
-import { Dispatcher } from '../dispatcher'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Button } from '../lib/button'
 import { Loading } from '../lib/loading'
 import { BrowserRedirectMessage } from '../lib/authentication-form'
-import { SamplesURL } from '../../lib/stats'
+import { UnofficialNotice } from '../../lib/branding'
 
 interface IStartProps {
   readonly advance: (step: WelcomeStep) => void
-  readonly dispatcher: Dispatcher
   readonly loadingBrowserAuth: boolean
 }
 
@@ -21,12 +19,12 @@ export class Start extends React.Component<IStartProps, {}> {
     return (
       <section
         id="start"
-        aria-label="Welcome to Gitea Desktop"
+        aria-label="Welcome to Gitea Desktop Unofficial"
         aria-describedby="start-description"
       >
         <div className="start-content">
           <h1 className="welcome-title">
-            Welcome to <span>Gitea Desktop</span>
+            Welcome to <span>Gitea Desktop Unofficial</span>
           </h1>
           {!this.props.loadingBrowserAuth ? (
             <>
@@ -70,10 +68,7 @@ export class Start extends React.Component<IStartProps, {}> {
 
         <div className="start-footer">
           <p>
-            Gitea Desktop sends usage metrics to improve the product.{' '}
-            <LinkButton uri={SamplesURL}>
-              Learn more about user metrics.
-            </LinkButton>
+            {UnofficialNotice} Usage metrics and crash reports are not uploaded.
           </p>
         </div>
       </section>

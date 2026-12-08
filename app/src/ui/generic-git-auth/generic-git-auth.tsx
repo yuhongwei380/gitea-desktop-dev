@@ -91,7 +91,7 @@ export class GenericGitAuthentication extends React.Component<
               Depending on your repository's hosting service, you might need to
               use a Personal Access Token (PAT) as your password. Learn more
               about creating a PAT in our{' '}
-              <LinkButton uri="https://github.com/desktop/desktop/tree/development/docs/integrations">
+              <LinkButton uri="https://github.com/yuhongwei380/gitea-desktop-dev/blob/main/docs/integrations">
                 integration docs
               </LinkButton>
               .

@@ -1,6 +1,7 @@
 import * as path from 'path'
 import * as os from 'os'
 import { shell } from 'electron'
+import { getCompanyName } from '../../package-info'
 
 /**
  * Checks all Windows shortcuts created by Squirrel looking for the toast
@@ -16,7 +17,7 @@ export function findToastActivatorClsid() {
       'Windows',
       'Start Menu',
       'Programs',
-      'GitHub, Inc',
+      getCompanyName(),
       'Gitea Desktop.lnk'
     ),
     path.join(os.homedir(), 'Desktop', 'Gitea Desktop.lnk'),

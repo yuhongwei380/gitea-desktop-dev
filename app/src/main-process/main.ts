@@ -102,17 +102,11 @@ function getExtraErrorContext(): Record<string, string> {
 /** Extra argument for the protocol launcher on Windows */
 const protocolLauncherArg = '--protocol-launcher'
 
-const possibleProtocols = new Set(['x-github-client', 'x-gitea-client'])
+const possibleProtocols = new Set(['x-gitea-client'])
 if (__DEV_SECRETS__) {
   possibleProtocols.add('x-gitea-desktop-dev-auth')
 } else {
   possibleProtocols.add('x-gitea-desktop-auth')
-}
-// Also support Desktop Classic's protocols.
-if (__DARWIN__) {
-  possibleProtocols.add('github-mac')
-} else if (__WIN32__) {
-  possibleProtocols.add('github-windows')
 }
 
 // On Windows, in order to get notifications properly working for dev builds,
@@ -247,9 +241,9 @@ async function handleCommandLineArguments(argv: string[]) {
 
   if (__WIN32__ && args['protocol-launcher'] === true) {
     // On Windows we'll end up getting called with something like
-    // `--protocol-launcher --allow-file-access-from-files x-github-client://..`
+    // `--protocol-launcher --allow-file-access-from-files x-gitea-client://..`
     // which minimist naturally interprets as
-    // `--allow-file-access-from-files=x:/github-client`. This is due to
+    // `--allow-file-access-from-files=x:/gitea-client`. This is due to
     // Chromium's hot take on parsing command line arguments, see:
     // https://github.com/electron/electron/issues/20322#issuecomment-534137321
     // So while we could add '--allow-file...' as a boolean we can't know for
@@ -316,9 +310,9 @@ function setAsDefaultProtocolClient(protocol: string) {
   }
 }
 
-if (process.env.GITHUB_DESKTOP_DISABLE_HARDWARE_ACCELERATION) {
+if (process.env.GITEA_DESKTOP_DISABLE_HARDWARE_ACCELERATION) {
   log.info(
-    `GITHUB_DESKTOP_DISABLE_HARDWARE_ACCELERATION environment variable set, disabling hardware acceleration`
+    `GITEA_DESKTOP_DISABLE_HARDWARE_ACCELERATION environment variable set, disabling hardware acceleration`
   )
   app.disableHardwareAcceleration()
 }

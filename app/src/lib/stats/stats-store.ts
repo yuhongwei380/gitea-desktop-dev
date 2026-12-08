@@ -41,7 +41,7 @@ import { isInApplicationFolder } from '../../ui/main-process-proxy'
 import { getRendererGUID } from '../get-renderer-guid'
 import { ValidNotificationPullRequestReviewState } from '../valid-notification-pull-request-review'
 import { useExternalCredentialHelperKey } from '../trampoline/use-external-credential-helper'
-import { getUserAgent } from '../http'
+import { ProjectURL } from '../branding'
 
 type PullRequestReviewStatFieldInfix =
   | 'Approved'
@@ -56,10 +56,8 @@ type PullRequestReviewStatFieldSuffix =
 type PullRequestReviewStatField =
   `pullRequestReview${PullRequestReviewStatFieldInfix}${PullRequestReviewStatFieldSuffix}`
 
-const StatsEndpoint = 'https://central.github.com/api/usage/desktop'
-
 /** The URL to the stats samples page. */
-export const SamplesURL = 'https://desktop.github.com/usage-data/'
+export const SamplesURL = `${ProjectURL}#privacy`
 
 const LastDailyStatsReportKey = 'last-daily-stats-report'
 
@@ -446,15 +444,9 @@ export interface IStatsStore {
   increment: (k: keyof NumericMeasures, n?: number) => Promise<void>
 }
 
-const defaultPostImplementation = (body: Record<string, any>) =>
-  fetch(StatsEndpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'user-agent': getUserAgent(),
-    },
-    body: JSON.stringify(body),
-  })
+// This unofficial client keeps counters local and never uploads telemetry.
+const defaultPostImplementation = async (_body: Record<string, any>) =>
+  new Response(null, { status: 204 })
 
 /** The store for the app's stats. */
 export class StatsStore implements IStatsStore {

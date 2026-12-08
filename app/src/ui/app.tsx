@@ -101,7 +101,7 @@ import { AppTheme } from './app-theme'
 import { encodePathAsUrl } from '../lib/path'
 
 /** Shown while `loadInitialState` runs on first paint (see `App.loading`). */
-const giteaLogoUrl = encodePathAsUrl(__dirname, 'static/gitea-logo.svg')
+const giteaLogoUrl = encodePathAsUrl(__dirname, 'static/gitea.png')
 import { ApplicationTheme } from './lib/application-theme'
 import { RepositoryStateCache } from '../lib/stores/repository-state-cache'
 import { PopupType, Popup } from '../models/popup'
@@ -3539,6 +3539,7 @@ export class App extends React.Component<IAppProps, IAppState> {
       return (
         <div
           id="desktop-app-loading"
+          role="status"
           className="app-loading"
           aria-busy={true}
           aria-label="Loading"

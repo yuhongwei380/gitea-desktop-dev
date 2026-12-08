@@ -1367,7 +1367,7 @@ export class CommitMessage extends React.Component<
           commits
           {canBypass && ', but you can bypass them. Proceed with caution!'}
           {!canBypass && '.'}{' '}
-          <LinkButton uri="https://docs.github.com/authentication/managing-commit-signature-verification/signing-commits">
+          <LinkButton uri="https://docs.gitea.cn/">
             Learn more about commit signing.
           </LinkButton>
         </CommitWarning>

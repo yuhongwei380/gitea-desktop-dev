@@ -34,15 +34,15 @@ export class CloneGenericRepository extends React.Component<
       <DialogContent className="clone-generic-repository-content">
         <Row>
           <TextBox
-            placeholder="URL or username/repository"
+            placeholder="Full repository URL"
             value={this.props.url}
             onValueChanged={this.onUrlChanged}
             autoFocus={true}
             label={
               <div className="clone-url-textbox-label">
-                <p>Repository URL or GitHub username and repository</p>
+                <p>Full repository URL (HTTPS or SSH)</p>
                 <p>
-                  (<Ref>hubot/cool-repo</Ref>)
+                  (<Ref>https://gitea.example.com/owner/repository.git</Ref>)
                 </p>
               </div>
             }

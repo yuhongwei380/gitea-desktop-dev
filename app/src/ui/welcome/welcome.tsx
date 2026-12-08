@@ -41,20 +41,7 @@ interface IWelcomeState {
   readonly globalUserEmail?: string
 }
 
-// Note that we're reusing the welcome illustrations in the crash process, any
-// changes to these will have to be reflected in the crash process as well.
-const WelcomeRightImageUri = encodePathAsUrl(
-  __dirname,
-  'static/welcome-illustration-right.svg'
-)
-export const WelcomeLeftTopImageUri = encodePathAsUrl(
-  __dirname,
-  'static/welcome-illustration-left-top.svg'
-)
-export const WelcomeLeftBottomImageUri = encodePathAsUrl(
-  __dirname,
-  'static/welcome-illustration-left-bottom.svg'
-)
+const WelcomeRightImageUri = encodePathAsUrl(__dirname, 'static/gitea.png')
 
 /** The Welcome flow. */
 export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
@@ -167,7 +154,6 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
         return (
           <Start
             advance={this.advanceToStep}
-            dispatcher={this.props.dispatcher}
             loadingBrowserAuth={loadingBrowserAuth}
           />
         )
@@ -232,16 +218,6 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
         <div className="welcome-left">
           <div className="welcome-content">
             {this.getComponentForCurrentStep()}
-            <img
-              className="welcome-graphic-top"
-              src={WelcomeLeftTopImageUri}
-              alt=""
-            />
-            <img
-              className="welcome-graphic-bottom"
-              src={WelcomeLeftBottomImageUri}
-              alt=""
-            />
           </div>
         </div>
 

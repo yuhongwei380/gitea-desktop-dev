@@ -3,7 +3,7 @@ import { DialogContent } from '../dialog'
 import { LinkButton } from '../lib/link-button'
 import { CallToAction } from '../lib/call-to-action'
 
-const HelpURL = 'https://help.github.com/articles/about-remote-repositories/'
+const HelpURL = 'https://docs.gitea.cn/'
 
 interface INoRemoteProps {
   /** The function to call when the users chooses to publish. */
@@ -17,7 +17,7 @@ export class NoRemote extends React.Component<INoRemoteProps, {}> {
       <DialogContent>
         <CallToAction actionTitle="Publish" onAction={this.props.onPublish}>
           <div className="no-remote-publish-message">
-            Publish your repository to GitHub. Need help?{' '}
+            Publish your repository to Gitea. Need help?{' '}
             <LinkButton uri={HelpURL}>
               Learn more about remote repositories.
             </LinkButton>

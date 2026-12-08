@@ -3,10 +3,6 @@ import { UiView } from '../ui-view'
 import { Button } from '../lib/button'
 import { Octicon, OcticonSymbol } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
-import {
-  WelcomeLeftTopImageUri,
-  WelcomeLeftBottomImageUri,
-} from '../welcome/welcome'
 import { IAccountRepositories } from '../../lib/stores/api-repositories-store'
 import { Account, accountEquals } from '../../models/account'
 import { CloneableRepositoryFilterList } from '../clone-repository/cloneable-repository-filter-list'
@@ -104,17 +100,6 @@ export class NoRepositoriesView extends React.Component<
             {this.renderRepositoryList()}
             {this.renderGetStartedActions()}
           </div>
-
-          <img
-            className="no-repositories-graphic-top"
-            src={WelcomeLeftTopImageUri}
-            alt=""
-          />
-          <img
-            className="no-repositories-graphic-bottom"
-            src={WelcomeLeftBottomImageUri}
-            alt=""
-          />
         </section>
       </UiView>
     )
