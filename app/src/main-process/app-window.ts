@@ -433,6 +433,10 @@ export class AppWindow {
   }
 
   public async checkForUpdates(url: string) {
+    if (__UPDATES_URL__.length === 0) {
+      return new Error('Automatic updates are disabled for Gitea Desktop.')
+    }
+
     try {
       autoUpdater.setFeedURL({ url: await trySetUpdaterGuid(url) })
       autoUpdater.checkForUpdates()

@@ -90,8 +90,9 @@ class UpdateInfo extends React.Component<IUpdateInfoProps> {
 export class About extends React.Component<IAboutProps> {
   private get canCheckForUpdates() {
     return (
-      __RELEASE_CHANNEL__ !== 'development' ||
-      this.props.allowDevelopment === true
+      __UPDATES_URL__.length > 0 &&
+      (__RELEASE_CHANNEL__ !== 'development' ||
+        this.props.allowDevelopment === true)
     )
   }
 
@@ -144,6 +145,15 @@ export class About extends React.Component<IAboutProps> {
   private renderUpdateDetails() {
     if (__LINUX__) {
       return null
+    }
+
+    if (__UPDATES_URL__.length === 0) {
+      return (
+        <p>
+          Automatic updates are currently disabled. Install Gitea Desktop
+          updates manually.
+        </p>
+      )
     }
 
     if (!this.canCheckForUpdates) {
@@ -231,7 +241,7 @@ export class About extends React.Component<IAboutProps> {
   }
 
   private renderBetaLink() {
-    if (__RELEASE_CHANNEL__ === 'beta') {
+    if (__UPDATES_URL__.length === 0 || __RELEASE_CHANNEL__ === 'beta') {
       return
     }
 
@@ -268,12 +278,7 @@ export class About extends React.Component<IAboutProps> {
         {this.renderUpdateErrors()}
         <DialogContent>
           <Row className="logo">
-            <img
-              src={DesktopLogo}
-              alt="Gitea Desktop"
-              width="64"
-              height="64"
-            />
+            <img src={DesktopLogo} alt="Gitea Desktop" width="64" height="64" />
           </Row>
           <h1 id={titleId}>About {name}</h1>
           <p className="no-padding">
