@@ -9,6 +9,19 @@
   display: flex;
   flex-direction: row;
 
+  .app-name {
+    flex: 1;
+    min-width: 0;
+    align-self: center;
+    margin-right: var(--spacing-double);
+    color: var(--toolbar-button-secondary-color);
+    font-size: var(--font-size-sm);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   @include darwin {
     height: var(--darwin-title-bar-height);
     background: linear-gradient(to bottom, #3b3f46 0%, #2b2e33 100%);
@@ -122,6 +135,10 @@
 }
 
 #desktop-app-title-bar.light-title-bar {
+  .app-name {
+    color: var(--text-secondary-color);
+  }
+
   @include darwin {
     background: transparent;
     border-bottom: none;

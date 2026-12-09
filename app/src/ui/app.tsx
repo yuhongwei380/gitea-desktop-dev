@@ -1421,6 +1421,9 @@ export class App extends React.Component<IAppProps, IAppState> {
         windowZoomFactor={this.state.windowZoomFactor}
       >
         {this.renderAppMenuBar()}
+        {!inWelcomeFlow && (
+          <span className="app-name">Gitea Desktop unofficial</span>
+        )}
       </TitleBar>
     )
   }

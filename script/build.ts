@@ -301,6 +301,12 @@ function copyStaticResources() {
     path.join(projectRoot, 'app', 'static', 'logos', 'gitea.png'),
     path.join(destination, 'gitea.png')
   )
+  if (process.platform === 'win32') {
+    cpSync(
+      path.join(getIconDirectory(), 'icon-logo.ico'),
+      path.join(destination, 'icon-logo.ico')
+    )
+  }
 }
 
 function moveAnalysisFiles() {

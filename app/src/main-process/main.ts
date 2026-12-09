@@ -2,6 +2,7 @@ import '../lib/logging/main/install'
 
 import {
   app,
+  dialog,
   Menu,
   BrowserWindow,
   shell,
@@ -51,6 +52,7 @@ import {
 import { initializeDesktopNotifications } from './notifications'
 import parseCommandLineArgs from 'minimist'
 import { CLIAction } from '../lib/cli-action'
+import { confirmLicense, showLicenseDialog } from './license'
 
 app.setAppLogsPath()
 enableSourceMaps()
@@ -317,8 +319,28 @@ if (process.env.GITEA_DESKTOP_DISABLE_HARDWARE_ACCELERATION) {
   app.disableHardwareAcceleration()
 }
 
-app.on('ready', () => {
+app.on('ready', async () => {
   if (isDuplicateInstance || handlingSquirrelEvent) {
+    return
+  }
+
+  try {
+    const accepted = await confirmLicense(app.getPath('userData'), () =>
+      showLicenseDialog(app.getLocale(), options =>
+        dialog.showMessageBox(options)
+      )
+    )
+    if (!accepted) {
+      app.quit()
+      return
+    }
+  } catch (error) {
+    log.error('Unable to confirm or save license acceptance', error)
+    dialog.showErrorBox(
+      'Gitea Desktop — License confirmation failed',
+      'The license could not be read or your acceptance could not be saved. The application will exit. Check that your application data folder is accessible and try again.'
+    )
+    app.quit()
     return
   }
 

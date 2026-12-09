@@ -12,5 +12,5 @@ if ! command -v magick >/dev/null 2>&1; then
 fi
 
 magick -size 460x400 xc:'#f6f8fa' \( "$PNG" -resize 260x260 -background none \) \
-  -gravity center -compose over -composite -gravity south -fill '#1f2328' -pointsize 20 -annotate +0+22 'Gitea Desktop Unofficial' "$OUT"
+  -gravity center -compose over -composite "$OUT"
 echo "Wrote $OUT"

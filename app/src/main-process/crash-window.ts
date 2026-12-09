@@ -1,4 +1,5 @@
 import { BrowserWindow } from 'electron'
+import { join } from 'path'
 import { Emitter, Disposable } from 'event-kit'
 import { ICrashDetails, ErrorType } from '../crash/shared'
 import { registerWindowStateChangedEvents } from '../lib/window-state'
@@ -49,6 +50,7 @@ export class CrashWindow {
       windowOptions.titleBarStyle = 'hidden'
     } else if (__WIN32__) {
       windowOptions.frame = false
+      windowOptions.icon = join(__dirname, 'static', 'icon-logo.ico')
     }
 
     this.window = new BrowserWindow(windowOptions)

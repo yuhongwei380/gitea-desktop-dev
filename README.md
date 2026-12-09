@@ -80,3 +80,11 @@ Released under the [MIT license](LICENSE). This project derives from the MIT-lic
 GitHub Desktop source. Upstream copyright notices and dependency licenses are
 retained; they do not imply affiliation or endorsement. The Gitea logo identifies
 the software this unofficial client works with and does not imply an official product.
+
+On first launch, a license window explains the project's open source license,
+GitHub Desktop UI origin, Gitea compatibility changes, and third-party ownership
+of product names and logos. You must choose **Agree and Continue** to open the
+application; declining or closing the window exits. Acceptance is saved locally,
+and updated notices require acceptance again. The notices can also be reviewed
+in **Help → About → License and Privacy**. Both windows offer Chinese and English
+versions, initially following the system language, with a language switch.
