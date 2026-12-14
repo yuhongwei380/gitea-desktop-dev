@@ -3,7 +3,7 @@
   "productName": "Gitea Desktop",
   "bundleID": "com.gitea.Desktop",
   "companyName": "Gitea Desktop Unofficial",
-  "version": "0.0.1",
+  "version": "0.1.1",
   "main": "./main.js",
   "repository": {
     "type": "git",
