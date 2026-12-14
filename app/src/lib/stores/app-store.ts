@@ -340,6 +340,7 @@ import * as ipcRenderer from '../ipc-renderer'
 import { pathExists } from '../../ui/lib/path-exists'
 import { offsetFromNow } from '../offset-from'
 import { findContributionTargetDefaultBranch } from '../branch'
+import { getPullRequestURL } from '../helpers/pull-request-url'
 import { ValidNotificationPullRequestReview } from '../valid-notification-pull-request-review'
 import { determineMergeability } from '../git/merge-tree'
 import { PopupManager } from '../popup-manager'
@@ -6927,34 +6928,23 @@ export class AppStore extends TypedBaseStore<IAppState> {
       return
     }
 
-    const { parent, owner, name, htmlURL } = gitHubRepository
-    const isForkContributingToParent =
-      isForkedRepositoryContributingToParent(repository)
+    const parent = isForkedRepositoryContributingToParent(repository)
+      ? gitHubRepository.parent
+      : null
+    const targetURL = (parent ?? gitHubRepository).htmlURL
+    if (!targetURL) {
+      return
+    }
 
-    const baseForkPreface =
-      isForkContributingToParent && parent !== null
-        ? `${parent.owner.login}:${parent.name}:`
-        : ''
-    const encodedBaseBranch =
-      baseBranch !== undefined
-        ? baseForkPreface +
-          encodeURIComponent(baseBranch.nameWithoutRemote) +
-          '...'
-        : ''
-
-    const compareForkPreface = isForkContributingToParent
-      ? `${owner.login}:${name}:`
-      : ''
-
-    const encodedCompareBranch =
-      compareForkPreface +
-      encodeURIComponent(
-        compareBranch.upstreamWithoutRemote ?? compareBranch.nameWithoutRemote
-      )
-
-    const compareString = `${encodedBaseBranch}${encodedCompareBranch}`
-    const baseURL = `${htmlURL}/pull/new/${compareString}`
-
+    const base =
+      baseBranch ??
+      this.repositoryStateCache.get(repository).branchesState.defaultBranch
+    const baseURL = getPullRequestURL(
+      targetURL,
+      base?.upstreamWithoutRemote ?? base?.nameWithoutRemote,
+      compareBranch.upstreamWithoutRemote ?? compareBranch.nameWithoutRemote,
+      parent ? gitHubRepository.fullName : undefined
+    )
     await this._openInBrowser(baseURL)
   }
 
